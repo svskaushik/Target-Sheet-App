@@ -1,4 +1,3 @@
-import 'package:targetsheet_core/disciplines/target_face.dart';
 import 'package:targetsheet_core/disciplines/target_faces.dart';
 import 'package:test/test.dart';
 
@@ -95,33 +94,8 @@ void main() {
   });
 
   group('kTargetFaces coverage', () {
-    test('has 22 faces total (7 NRA + 7 DCRA yards + 7 DCRA metric + 1 ISSF)', () {
-      expect(kTargetFaces.length, 22);
-    });
-  });
-
-  group('ISSF 10m Air Rifle face', () {
-    final f = kTargetFaces['10m-issf']!;
-
-    test('10 rings total', () => expect(f.rings.length, 10));
-    test('scoringMode is decimal', () {
-      expect(f.scoringMode, ScoringMode.decimal);
-    });
-    test('defaultShotCount is 60', () => expect(f.defaultShotCount, 60));
-    test('unlimitedSighters is true', () => expect(f.unlimitedSighters, isTrue));
-    test('metres = 10', () => expect(f.metres, 10));
-    test('yards is null', () => expect(f.yards, isNull));
-    test('inner-10 (X) radius = 0.25 mm', () {
-      expect(f.vRing.radiusMm, closeTo(0.25, 1e-9));
-    });
-    test('inner-10 score = 10.9', () {
-      expect(f.vRing.score, closeTo(10.9, 1e-9));
-    });
-    test('outer ring radius = 22.75 mm', () {
-      expect(f.outerRing.radiusMm, closeTo(22.75, 1e-9));
-    });
-    test('outer ring score = 2.0', () {
-      expect(f.outerRing.score, closeTo(2.0, 1e-9));
+    test('has 21 faces total (7 NRA + 7 DCRA yards + 7 DCRA metric)', () {
+      expect(kTargetFaces.length, 21);
     });
   });
 }

@@ -3,9 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  app_links
-  passkeys_windows
-  sqlite3_flutter_libs
+  share_plus
   url_launcher_windows
 )
 

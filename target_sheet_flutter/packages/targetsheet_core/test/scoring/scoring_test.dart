@@ -1,5 +1,4 @@
 import 'package:targetsheet_core/disciplines/ring.dart';
-import 'package:targetsheet_core/disciplines/target_face.dart';
 import 'package:targetsheet_core/disciplines/target_faces.dart';
 import 'package:targetsheet_core/geometry/coordinate_system.dart';
 import 'package:targetsheet_core/geometry/moa_calculator.dart';
@@ -195,50 +194,6 @@ void main() {
         currentElev: 3.0,
       )!;
       expect(r.e, closeTo(2.0, 0.001));
-    });
-  });
-
-  group('decimal scoring (ISSF 10m)', () {
-    final issf = kTargetFaces['10m-issf']!;
-
-    test('shot at centre scores 10.9 (inner-10)', () {
-      const p = ModelPoint(0, 0);
-      final ring = scoreShot(p, issf.rings, scoringMode: ScoringMode.decimal);
-      expect(ring?.score, closeTo(10.9, 0.001));
-      expect(ring?.isVbull, isTrue);
-    });
-
-    test('shot at radius 0.5 mm scores 10.7', () {
-      const p = ModelPoint(0.5, 0); // d = 0.5, steps = floor(0.5/0.25) = 2
-      final ring = scoreShot(p, issf.rings, scoringMode: ScoringMode.decimal);
-      expect(ring?.score, closeTo(10.7, 0.001));
-    });
-
-    test('shot at radius 2.75 mm scores 10.0 (outer edge of 10-ring)', () {
-      const p = ModelPoint(2.75, 0); // d = 2.75, steps = floor(2.75/0.25) = 11
-      // 10.9 - 0.9 = 10.0 (minimum for 10-ring)
-      final ring = scoreShot(p, issf.rings, scoringMode: ScoringMode.decimal);
-      expect(ring?.score, closeTo(10.0, 0.001));
-    });
-
-    test('shot at radius 3.0 mm is in 9-ring, scores 9.0 (not decimal-adjusted)', () {
-      const p = ModelPoint(3.0, 0); // beyond 10-ring radius 2.75
-      final ring = scoreShot(p, issf.rings, scoringMode: ScoringMode.decimal);
-      expect(ring?.score, closeTo(9.0, 0.001));
-    });
-
-    test('miss outside all rings returns null', () {
-      const p = ModelPoint(25.0, 0); // beyond 22.75 mm outer ring
-      final ring = scoreShot(p, issf.rings, scoringMode: ScoringMode.decimal);
-      expect(ring, isNull);
-    });
-
-    test('integer mode ignores decimal refinement', () {
-      // d=0.5 > inner-10 radius (0.25), so the 10-ring (score 10.0) is matched.
-      // Integer mode returns the ring as-is without decimal adjustment.
-      const p = ModelPoint(0.5, 0);
-      final ring = scoreShot(p, issf.rings); // no scoringMode param
-      expect(ring?.score, closeTo(10.0, 0.001));
     });
   });
 }

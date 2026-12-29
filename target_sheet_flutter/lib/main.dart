@@ -1,18 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'router.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  await Supabase.initialize(
-    url: 'https://wlddbbhvghfsyppuekqv.supabase.co',
-    publishableKey: 'sb_publishable_dUkPiMWkyk8AXjk-Kta2-g_s94BTWde',
-  );
-
-  runApp(const ProviderScope(child: TargetSheetApp()));
+void main() {
+  runApp(ProviderScope(retry: (_, _) => null, child: const TargetSheetApp()));
 }
 
 class TargetSheetApp extends StatelessWidget {

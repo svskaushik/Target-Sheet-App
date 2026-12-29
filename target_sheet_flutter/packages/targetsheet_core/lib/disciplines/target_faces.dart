@@ -53,33 +53,6 @@ TargetFace _dcraMetric(String dist, int metres, List<double> radiiIn) => TargetF
   rings: _rings(radiiIn),
 );
 
-// ── ISSF 10 m Air Rifle ──────────────────────────────────────────────────────
-// Radii from ISSF technical specifications.
-// Scoring: decimal, inner-10 = 10.9, decrements 0.1 per 0.25 mm outward.
-// Face total Ø = 45.5 mm; inner-10 Ø = 0.5 mm.
-const TargetFace _issf10m = TargetFace(
-  id: '10m-issf',
-  label: '10 m  —  ISSF Air Rifle',
-  distanceLabel: '10m',
-  standard: 'ISSF',
-  metres: 10,
-  scoringMode: ScoringMode.decimal,
-  defaultShotCount: 60,
-  unlimitedSighters: true,
-  rings: [
-    Ring(score: 10.9, isVbull: true,  label: 'X',  radiusMm: 0.25),
-    Ring(score: 10.0, isVbull: false, label: '10', radiusMm: 2.75),
-    Ring(score:  9.0, isVbull: false, label: '9',  radiusMm: 5.25),
-    Ring(score:  8.0, isVbull: false, label: '8',  radiusMm: 7.75),
-    Ring(score:  7.0, isVbull: false, label: '7',  radiusMm: 10.25),
-    Ring(score:  6.0, isVbull: false, label: '6',  radiusMm: 12.75),
-    Ring(score:  5.0, isVbull: false, label: '5',  radiusMm: 15.25),
-    Ring(score:  4.0, isVbull: false, label: '4',  radiusMm: 17.75),
-    Ring(score:  3.0, isVbull: false, label: '3',  radiusMm: 20.25),
-    Ring(score:  2.0, isVbull: false, label: '2',  radiusMm: 22.75),
-  ],
-);
-
 /// All seeded target faces, keyed by [TargetFace.id].
 final Map<String, TargetFace> kTargetFaces = Map.unmodifiable({
   for (final f in _allFaces) f.id: f,
@@ -110,6 +83,4 @@ final List<TargetFace> _allFaces = [
   _dcraMetric('800m',  800,  _lrIn),
   _dcraMetric('900m',  900,  _lrIn),
   _dcraMetric('1000m', 1000, _lrIn),
-  // ISSF
-  _issf10m,
 ];

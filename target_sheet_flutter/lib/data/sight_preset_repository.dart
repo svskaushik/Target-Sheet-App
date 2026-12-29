@@ -25,7 +25,9 @@ class SightPresetRepository {
     String aperture = '',
   }) async {
     final now = DateTime.now();
-    await _db.into(_db.sightPresets).insertOnConflictUpdate(
+    await _db
+        .into(_db.sightPresets)
+        .insertOnConflictUpdate(
           SightPresetsCompanion.insert(
             id: _uuid.v4(),
             createdAt: now,
@@ -44,5 +46,6 @@ class SightPresetRepository {
   }
 }
 
-final sightPresetRepositoryProvider = Provider<SightPresetRepository>((ref) =>
-    SightPresetRepository(ref.watch(databaseProvider)));
+final sightPresetRepositoryProvider = Provider<SightPresetRepository>(
+  (ref) => SightPresetRepository(ref.watch(databaseProvider)),
+);

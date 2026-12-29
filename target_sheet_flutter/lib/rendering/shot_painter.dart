@@ -4,16 +4,16 @@ import 'package:targetsheet_core/targetsheet_core.dart';
 import 'view_transform.dart';
 
 // Colour palette from constants.py
-const Color _colRedShot  = Color(0xFFE24B4A);
+const Color _colRedShot = Color(0xFFE24B4A);
 const Color _colGrayShot = Color(0xFF9EAAB5);
 const Color _colGoldRing = Color(0xFFEF9F27);
 const Color _colGrayRing = Color(0xFFB5C0C7);
-const Color _colAccent   = Color(0xFFBA7517);
+const Color _colAccent = Color(0xFFBA7517);
 
 // Shot radius = 6.5 SVG units × scale; V-bull outer ring = 9.5 SVG units × scale.
 // In model space: 6.5 SVG × (outerMm/150) mm = shotRadiusMm.
 // We express these as fractions of the outer-ring radius.
-const double _shotRadiusFraction  = 6.5 / 150.0;
+const double _shotRadiusFraction = 6.5 / 150.0;
 const double _vRingRadiusFraction = 9.5 / 150.0;
 
 /// Dynamic CustomPainter for committed shots and the drag-preview marker.
@@ -41,15 +41,15 @@ class ShotPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final shotRadiusPx = outerRingMm * transform.pxPerMm * _shotRadiusFraction;
-    final vRingPx      = outerRingMm * transform.pxPerMm * _vRingRadiusFraction;
+    final vRingPx = outerRingMm * transform.pxPerMm * _vRingRadiusFraction;
 
     for (var i = 0; i < shots.length; i++) {
       final shot = shots[i];
-      final lbl  = labels[i];
+      final lbl = labels[i];
       final centre = transform.toCanvas(shot.point);
 
-      final isSighter  = shot.type == ShotType.sighterA ||
-                         shot.type == ShotType.sighterB;
+      final isSighter =
+          shot.type == ShotType.sighterA || shot.type == ShotType.sighterB;
       final isConverted =
           (shot.type == ShotType.sighterB &&
               (conversion == Conversion.b || conversion == Conversion.ab)) ||
@@ -61,7 +61,8 @@ class ShotPainter extends CustomPainter {
       // V-bull outer ring
       if (shot.isVbull) {
         canvas.drawCircle(
-          centre, vRingPx,
+          centre,
+          vRingPx,
           Paint()
             ..color = ringCol
             ..style = PaintingStyle.stroke
@@ -73,8 +74,9 @@ class ShotPainter extends CustomPainter {
       canvas.drawCircle(centre, shotRadiusPx, Paint()..color = fillCol);
 
       // Label
-      final textColor =
-          (isSighter && !isConverted) ? const Color(0xFF374151) : const Color(0xFFFFFFFF);
+      final textColor = (isSighter && !isConverted)
+          ? const Color(0xFF374151)
+          : const Color(0xFFFFFFFF);
       final tp = TextPainter(
         text: TextSpan(
           text: lbl,
@@ -88,10 +90,7 @@ class ShotPainter extends CustomPainter {
         textAlign: TextAlign.center,
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(
-        canvas,
-        centre - Offset(tp.width / 2, tp.height / 2),
-      );
+      tp.paint(canvas, centre - Offset(tp.width / 2, tp.height / 2));
     }
 
     // Drag-preview marker (dashed circle + crosshair)
@@ -123,4 +122,3 @@ class ShotPainter extends CustomPainter {
       old.transform != transform ||
       old.conversion != conversion;
 }
-

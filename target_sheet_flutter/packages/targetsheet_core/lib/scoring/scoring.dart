@@ -8,8 +8,8 @@ enum ShotType { sighterA, sighterB, scored }
 
 enum Conversion {
   none, // neither sighter counts toward the total
-  b,    // sighter B counts as shot 1
-  ab,   // sighters A and B count as shots 1 and 2
+  b, // sighter B counts as shot 1
+  ab, // sighters A and B count as shots 1 and 2
 }
 
 // ── Ring containment (inward gauging) ─────────────────────────────────────────
@@ -60,7 +60,7 @@ final class ScoredShot {
   const ScoredShot({
     required this.point,
     required this.type,
-    required this.ring,     // null = miss
+    required this.ring, // null = miss
     required this.windMoa,
     required this.elevMoa,
     this.call,
@@ -97,13 +97,15 @@ ScoreTotal calcTotal(
 ) {
   final converted = switch (conversion) {
     Conversion.none => 0,
-    Conversion.b    => 1,
-    Conversion.ab   => 2,
+    Conversion.b => 1,
+    Conversion.ab => 2,
   };
   final maxSc = shootLen - converted;
 
-  final scoredShots =
-      shots.where((s) => s.type == ShotType.scored).take(maxSc).toList();
+  final scoredShots = shots
+      .where((s) => s.type == ShotType.scored)
+      .take(maxSc)
+      .toList();
 
   final extra = <ScoredShot>[];
   if (conversion == Conversion.b || conversion == Conversion.ab) {
@@ -137,8 +139,8 @@ ShotType? nextShotType(
   final scCount = shots.where((s) => s.type == ShotType.scored).length;
   final converted = switch (conversion) {
     Conversion.none => 0,
-    Conversion.b    => 1,
-    Conversion.ab   => 2,
+    Conversion.b => 1,
+    Conversion.ab => 2,
   };
   final maxSc = shootLen - converted;
   if (scCount >= maxSc) return null; // string complete
@@ -153,8 +155,8 @@ List<String> shotDisplayLabels(List<ScoredShot> shots, Conversion conversion) {
   var scIdx = 0;
   final offset = switch (conversion) {
     Conversion.none => 1,
-    Conversion.b    => 2,
-    Conversion.ab   => 3,
+    Conversion.b => 2,
+    Conversion.ab => 3,
   };
   for (final s in shots) {
     switch (s.type) {
@@ -165,8 +167,8 @@ List<String> shotDisplayLabels(List<ScoredShot> shots, Conversion conversion) {
           conversion == Conversion.b
               ? '1'
               : conversion == Conversion.ab
-                  ? '2'
-                  : 'B',
+              ? '2'
+              : 'B',
         );
       case ShotType.scored:
         out.add('${scIdx + offset}');
@@ -194,6 +196,8 @@ List<String> shotDisplayLabels(List<ScoredShot> shots, Conversion conversion) {
   final meanY = shots.fold(0.0, (s, p) => s + p.point.yMm) / n;
   return (
     w: clamp(snap(currentWind - meanX / moaMm)),
-    e: clamp(snap(currentElev - meanY / moaMm)), // y=UP: minus (not plus as in SVG)
+    e: clamp(
+      snap(currentElev - meanY / moaMm),
+    ), // y=UP: minus (not plus as in SVG)
   );
 }

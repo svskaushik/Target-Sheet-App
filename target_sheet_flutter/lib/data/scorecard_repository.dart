@@ -10,16 +10,16 @@ import 'database.dart';
 // ── JSON serialisation for ScoredShot ─────────────────────────────────────────
 
 Map<String, dynamic> _shotToJson(ScoredShot s) => {
-      'xMm': s.point.xMm,
-      'yMm': s.point.yMm,
-      'type': s.type.name,
-      'score': s.score,
-      'isVbull': s.isVbull,
-      'label': s.label,
-      'windMoa': s.windMoa,
-      'elevMoa': s.elevMoa,
-      'call': s.call,
-    };
+  'xMm': s.point.xMm,
+  'yMm': s.point.yMm,
+  'type': s.type.name,
+  'score': s.score,
+  'isVbull': s.isVbull,
+  'label': s.label,
+  'windMoa': s.windMoa,
+  'elevMoa': s.elevMoa,
+  'call': s.call,
+};
 
 ScoredShot _shotFromJson(Map<String, dynamic> j, List<Ring> rings) {
   final p = ModelPoint(
@@ -83,7 +83,9 @@ class ScorecardRepository {
     final now = DateTime.now();
     final meta = jsonEncode({'w': windMoa, 'e': elevMoa});
     final shotsJson = jsonEncode(shots.map(_shotToJson).toList());
-    await _db.into(_db.scorecards).insertOnConflictUpdate(
+    await _db
+        .into(_db.scorecards)
+        .insertOnConflictUpdate(
           ScorecardsCompanion.insert(
             id: _draftId,
             createdAt: now,
@@ -99,16 +101,26 @@ class ScorecardRepository {
   }
 
   Future<void> clearDraft() async {
-    await (_db.delete(_db.scorecards)
-          ..where((t) => t.id.equals(_draftId)))
-        .go();
+    await (_db.delete(
+      _db.scorecards,
+    )..where((t) => t.id.equals(_draftId))).go();
   }
 
   /// Returns a draft if one exists, decoded into session fields.
-  Future<({String faceId, List<ScoredShot> shots, Conversion conversion, int shootLen, double windMoa, double elevMoa})?> loadDraft() async {
-    final row = await (_db.select(_db.scorecards)
-          ..where((t) => t.id.equals(_draftId)))
-        .getSingleOrNull();
+  Future<
+    ({
+      String faceId,
+      List<ScoredShot> shots,
+      Conversion conversion,
+      int shootLen,
+      double windMoa,
+      double elevMoa,
+    })?
+  >
+  loadDraft() async {
+    final row = await (_db.select(
+      _db.scorecards,
+    )..where((t) => t.id.equals(_draftId))).getSingleOrNull();
     if (row == null) return null;
     final face = kTargetFaces[row.faceId];
     if (face == null) return null;
@@ -136,11 +148,13 @@ class ScorecardRepository {
     required int shootLen,
     required String targetNumber,
   }) async {
-    final id  = _uuid.v4();
+    final id = _uuid.v4();
     final now = DateTime.now();
     final shotsJson = jsonEncode(shots.map(_shotToJson).toList());
 
-    await _db.into(_db.scorecards).insert(
+    await _db
+        .into(_db.scorecards)
+        .insert(
           ScorecardsCompanion.insert(
             id: id,
             createdAt: now,
@@ -157,13 +171,11 @@ class ScorecardRepository {
   }
 
   Future<void> deleteScorecard(String id) async {
-    await (_db.delete(_db.scorecards)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    await (_db.delete(_db.scorecards)..where((t) => t.id.equals(id))).go();
   }
 
   List<ScoredShot> decodeShotsFromRow(Scorecard row) {
-    final face  = kTargetFaces[row.faceId]!;
+    final face = kTargetFaces[row.faceId]!;
     final jList = jsonDecode(row.shotsJson) as List<dynamic>;
     return [
       for (final j in jList)
@@ -180,5 +192,6 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
-final scorecardRepositoryProvider = Provider<ScorecardRepository>((ref) =>
-    ScorecardRepository(ref.watch(databaseProvider)));
+final scorecardRepositoryProvider = Provider<ScorecardRepository>(
+  (ref) => ScorecardRepository(ref.watch(databaseProvider)),
+);

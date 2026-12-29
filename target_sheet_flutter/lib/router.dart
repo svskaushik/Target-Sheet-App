@@ -12,22 +12,18 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/',
       builder: (context, state) => MenuScreen(
-        onNewString:  () => context.push('/select'),
+        onNewString: () => context.push('/select'),
         onScorecards: () => context.push('/scorecards'),
-        onOptions:    () => context.push('/options'),
-        onShoot:      () => context.push('/shoot'),
+        onOptions: () => context.push('/options'),
+        onShoot: () => context.push('/shoot'),
       ),
     ),
     GoRoute(
       path: '/select',
-      builder: (context, state) => SelectScreen(
-        onSelected: (_) => context.push('/shoot'),
-      ),
+      builder: (context, state) =>
+          SelectScreen(onSelected: (_) => context.push('/shoot')),
     ),
-    GoRoute(
-      path: '/shoot',
-      builder: (context, state) => const ShootScreen(),
-    ),
+    GoRoute(path: '/shoot', builder: (context, state) => const ShootScreen()),
     GoRoute(
       path: '/scorecards',
       builder: (context, state) => const ScorecardListScreen(),

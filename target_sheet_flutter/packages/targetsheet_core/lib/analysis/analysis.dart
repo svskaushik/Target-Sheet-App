@@ -71,9 +71,8 @@ GroupStats computeGroupStats(List<ScoredShot> shots, double moaMm) {
   }
 
   // Mean radius: average distance from MPI
-  final mr = inTarget.fold(0.0, (s, p) => s + p.point.distanceTo(mpi)) /
-      n /
-      moaMm;
+  final mr =
+      inTarget.fold(0.0, (s, p) => s + p.point.distanceTo(mpi)) / n / moaMm;
 
   return GroupStats(
     meanPoint: mpi,

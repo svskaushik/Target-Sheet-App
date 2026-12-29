@@ -43,19 +43,25 @@ void main() {
       expect(r.wind, closeTo(2.0, 1e-9));
     });
 
-    test('shot one MOA above centre → suggest reducing elevation by 1 (y=UP)', () {
-      // y=UP: shot at +moaMm means above centre, reduce elevation
-      final s = _shot(0, moaMm, windMoa: 0.0, elevMoa: 3.0);
-      final r = suggestedCorrection(s, moaMm);
-      expect(r.elev, closeTo(2.0, 1e-9));
-    });
+    test(
+      'shot one MOA above centre → suggest reducing elevation by 1 (y=UP)',
+      () {
+        // y=UP: shot at +moaMm means above centre, reduce elevation
+        final s = _shot(0, moaMm, windMoa: 0.0, elevMoa: 3.0);
+        final r = suggestedCorrection(s, moaMm);
+        expect(r.elev, closeTo(2.0, 1e-9));
+      },
+    );
 
-    test('shot one MOA below centre → suggest increasing elevation by 1 (y=UP)', () {
-      // y=UP: shot at -moaMm means below centre, increase elevation
-      final s = _shot(0, -moaMm, windMoa: 0.0, elevMoa: 3.0);
-      final r = suggestedCorrection(s, moaMm);
-      expect(r.elev, closeTo(4.0, 1e-9));
-    });
+    test(
+      'shot one MOA below centre → suggest increasing elevation by 1 (y=UP)',
+      () {
+        // y=UP: shot at -moaMm means below centre, increase elevation
+        final s = _shot(0, -moaMm, windMoa: 0.0, elevMoa: 3.0);
+        final r = suggestedCorrection(s, moaMm);
+        expect(r.elev, closeTo(4.0, 1e-9));
+      },
+    );
   });
 
   group('computeGroupStats', () {
@@ -113,7 +119,7 @@ void main() {
         _shot(0, 0, call: 'good'),
         _shot(0, 0, call: 'pull-right'),
         _shot(0, 0, call: 'bad'),
-        _shot(0, 0),               // no call
+        _shot(0, 0), // no call
       ];
       final b = callBreakdown(shots);
       expect(b.good, 2);

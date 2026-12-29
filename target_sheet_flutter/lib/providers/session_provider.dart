@@ -29,8 +29,7 @@ final class ShootSessionState {
   TargetFace get face => kTargetFaces[faceId]!;
   double get moaMm => moaSizeAtYards(face.effectiveYards);
 
-  ShotType? get nextType =>
-      nextShotType(shots, conversion, shootLen);
+  ShotType? get nextType => nextShotType(shots, conversion, shootLen);
 
   ShootSessionState copyWith({
     List<ScoredShot>? shots,
@@ -42,15 +41,15 @@ final class ShootSessionState {
     int? shootLen,
     List<List<ScoredShot>>? undoStack,
   }) => ShootSessionState(
-        shots: shots ?? this.shots,
-        windMoa: windMoa ?? this.windMoa,
-        elevMoa: elevMoa ?? this.elevMoa,
-        conversion: conversion ?? this.conversion,
-        conversionChosen: conversionChosen ?? this.conversionChosen,
-        faceId: faceId ?? this.faceId,
-        shootLen: shootLen ?? this.shootLen,
-        undoStack: undoStack ?? this.undoStack,
-      );
+    shots: shots ?? this.shots,
+    windMoa: windMoa ?? this.windMoa,
+    elevMoa: elevMoa ?? this.elevMoa,
+    conversion: conversion ?? this.conversion,
+    conversionChosen: conversionChosen ?? this.conversionChosen,
+    faceId: faceId ?? this.faceId,
+    shootLen: shootLen ?? this.shootLen,
+    undoStack: undoStack ?? this.undoStack,
+  );
 }
 
 // ── Notifier ──────────────────────────────────────────────────────────────────
@@ -58,13 +57,13 @@ final class ShootSessionState {
 class ShootSessionNotifier extends Notifier<ShootSessionState> {
   @override
   ShootSessionState build() => const ShootSessionState(
-        shots: [],
-        windMoa: 0,
-        elevMoa: 0,
-        conversion: Conversion.none,
-        conversionChosen: false,
-        faceId: '300y-nra',
-      );
+    shots: [],
+    windMoa: 0,
+    elevMoa: 0,
+    conversion: Conversion.none,
+    conversionChosen: false,
+    faceId: '300y-nra',
+  );
 
   void addShot(ModelPoint point) {
     final s = state;
@@ -75,7 +74,11 @@ class ShootSessionNotifier extends Notifier<ShootSessionState> {
       state = s.copyWith(conversionChosen: true);
     }
 
-    final ring = scoreShot(point, s.face.rings, scoringMode: s.face.scoringMode);
+    final ring = scoreShot(
+      point,
+      s.face.rings,
+      scoringMode: s.face.scoringMode,
+    );
     final shot = ScoredShot(
       point: point,
       type: type,
@@ -94,14 +97,16 @@ class ShootSessionNotifier extends Notifier<ShootSessionState> {
 
   void _persistDraft() {
     final s = state;
-    ref.read(scorecardRepositoryProvider).saveDraft(
-      faceId: s.faceId,
-      shots: s.shots,
-      conversion: s.conversion,
-      shootLen: s.shootLen,
-      windMoa: s.windMoa,
-      elevMoa: s.elevMoa,
-    );
+    ref
+        .read(scorecardRepositoryProvider)
+        .saveDraft(
+          faceId: s.faceId,
+          shots: s.shots,
+          conversion: s.conversion,
+          shootLen: s.shootLen,
+          windMoa: s.windMoa,
+          elevMoa: s.elevMoa,
+        );
   }
 
   void undo() {
@@ -133,7 +138,9 @@ class ShootSessionNotifier extends Notifier<ShootSessionState> {
       elevMoa: last.elevMoa,
       call: last.call == call ? null : call, // toggle
     );
-    state = s.copyWith(shots: [...s.shots.sublist(0, s.shots.length - 1), updated]);
+    state = s.copyWith(
+      shots: [...s.shots.sublist(0, s.shots.length - 1), updated],
+    );
   }
 
   void adjustWind(int direction) {
@@ -205,5 +212,5 @@ class ShootSessionNotifier extends Notifier<ShootSessionState> {
 
 final sessionProvider =
     NotifierProvider<ShootSessionNotifier, ShootSessionState>(
-  ShootSessionNotifier.new,
-);
+      ShootSessionNotifier.new,
+    );

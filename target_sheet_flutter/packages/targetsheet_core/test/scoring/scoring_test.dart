@@ -15,13 +15,7 @@ ScoredShot _shot(
 }) {
   final p = ModelPoint(xMm, yMm);
   final ring = scoreShot(p, rings);
-  return ScoredShot(
-    point: p,
-    type: type,
-    ring: ring,
-    windMoa: 0,
-    elevMoa: 0,
-  );
+  return ScoredShot(point: p, type: type, ring: ring, windMoa: 0, elevMoa: 0);
 }
 
 void main() {
@@ -84,10 +78,10 @@ void main() {
   // NRA 300y ring radii: V=25.4mm, 5=76.2mm, 4=152.4mm, 3=304.8mm, 2=558.8mm
   group('calcTotal — conversion=none', () {
     final s = [
-      _shot(0, 0, rings, type: ShotType.sighterA),  // V (not counted)
-      _shot(0, 0, rings, type: ShotType.sighterB),  // V (not counted)
-      _shot(0, 0, rings),   // V → 5V
-      _shot(50, 0, rings),  // inside 5-ring (76.2mm) → 5
+      _shot(0, 0, rings, type: ShotType.sighterA), // V (not counted)
+      _shot(0, 0, rings, type: ShotType.sighterB), // V (not counted)
+      _shot(0, 0, rings), // V → 5V
+      _shot(50, 0, rings), // inside 5-ring (76.2mm) → 5
       _shot(100, 0, rings), // inside 4-ring (152.4mm) → 4
     ];
     final t = calcTotal(s, Conversion.none, 10);
@@ -100,8 +94,8 @@ void main() {
     final s = [
       _shot(0, 0, rings, type: ShotType.sighterA),
       _shot(0, 0, rings, type: ShotType.sighterB), // V → becomes shot 1
-      _shot(50, 0, rings),  // 5 → shot 2
-      _shot(50, 0, rings),  // 5 → shot 3
+      _shot(50, 0, rings), // 5 → shot 2
+      _shot(50, 0, rings), // 5 → shot 3
     ];
     final t = calcTotal(s, Conversion.b, 10);
     test('n = 3 (B + 2 scored)', () => expect(t.n, 3));
@@ -111,9 +105,9 @@ void main() {
 
   group('calcTotal — conversion=ab', () {
     final s = [
-      _shot(0, 0, rings, type: ShotType.sighterA),  // V → shot 1
-      _shot(0, 0, rings, type: ShotType.sighterB),  // V → shot 2
-      _shot(50, 0, rings),  // 5 → shot 3
+      _shot(0, 0, rings, type: ShotType.sighterA), // V → shot 1
+      _shot(0, 0, rings, type: ShotType.sighterB), // V → shot 2
+      _shot(50, 0, rings), // 5 → shot 3
     ];
     final t = calcTotal(s, Conversion.ab, 10);
     test('n = 3 (A + B + 1 scored)', () => expect(t.n, 3));

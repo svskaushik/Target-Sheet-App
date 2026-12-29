@@ -8,7 +8,7 @@ import '../../rendering/target_painter.dart';
 import '../../rendering/view_controller.dart';
 
 const double _loupeRadius = 56.0;
-const double _loupeZoom   = 2.5;
+const double _loupeZoom = 2.5;
 // Loupe is offset this many pixels above the touch point
 const double _loupeOffsetY = 110.0;
 
@@ -24,7 +24,7 @@ class _TargetCanvasState extends ConsumerState<TargetCanvas> {
   final _vc = ViewController();
 
   // Drag state
-  Offset? _provisional;     // canvas-pixel position while finger is down
+  Offset? _provisional; // canvas-pixel position while finger is down
   bool _isDragging = false;
 
   Size _lastSize = Size.zero;
@@ -32,8 +32,8 @@ class _TargetCanvasState extends ConsumerState<TargetCanvas> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
-    final face    = session.face;
-    final moaMm   = session.moaMm;
+    final face = session.face;
+    final moaMm = session.moaMm;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -92,7 +92,14 @@ class _TargetCanvasState extends ConsumerState<TargetCanvas> {
               ),
               // Loupe overlay while dragging
               if (_isDragging && _provisional != null)
-                _buildLoupe(_provisional!, transform, face, moaMm, session, labels),
+                _buildLoupe(
+                  _provisional!,
+                  transform,
+                  face,
+                  moaMm,
+                  session,
+                  labels,
+                ),
               // Reset-view button
               Positioned(
                 right: 8,
@@ -100,7 +107,10 @@ class _TargetCanvasState extends ConsumerState<TargetCanvas> {
                 child: TextButton(
                   style: TextButton.styleFrom(
                     backgroundColor: const Color(0xFFFFFFFF).withAlpha(204),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     textStyle: const TextStyle(fontSize: 12),
                   ),
                   onPressed: () => setState(() => _vc.reset()),
@@ -116,15 +126,21 @@ class _TargetCanvasState extends ConsumerState<TargetCanvas> {
 
   Widget _buildLoupe(
     Offset touchPx,
-    dynamic transform,  // ViewTransform
+    dynamic transform, // ViewTransform
     TargetFace face,
     double moaMm,
     ShootSessionState session,
     List<String> labels,
   ) {
     // Centre of loupe on screen
-    final loupeCx = touchPx.dx.clamp(_loupeRadius, _lastSize.width - _loupeRadius);
-    final loupeCy = (touchPx.dy - _loupeOffsetY).clamp(_loupeRadius, _lastSize.height - _loupeRadius);
+    final loupeCx = touchPx.dx.clamp(
+      _loupeRadius,
+      _lastSize.width - _loupeRadius,
+    );
+    final loupeCy = (touchPx.dy - _loupeOffsetY).clamp(
+      _loupeRadius,
+      _lastSize.height - _loupeRadius,
+    );
     final loupeCenter = Offset(loupeCx, loupeCy);
 
     // Build a magnified transform centred on the touch point
@@ -132,8 +148,8 @@ class _TargetCanvasState extends ConsumerState<TargetCanvas> {
 
     return Positioned(
       left: loupeCenter.dx - _loupeRadius,
-      top:  loupeCenter.dy - _loupeRadius,
-      width:  _loupeRadius * 2,
+      top: loupeCenter.dy - _loupeRadius,
+      width: _loupeRadius * 2,
       height: _loupeRadius * 2,
       child: ClipOval(
         child: Transform.translate(

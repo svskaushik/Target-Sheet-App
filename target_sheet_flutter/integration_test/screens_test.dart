@@ -94,16 +94,19 @@ void main() {
     await toEnd(find.byKey(const ValueKey('values')));
     await snap('12_plot_shots_lower');
 
-    await tapText(tester, 'Graphs');
-    await snap('13_plot_graphs');
-    // The lower of the two graphs.
-    await tester.dragFrom(
-      tester.getCenter(find.text('More')) - const Offset(0, 80),
-      const Offset(0, -1500),
-    );
-    await tester.pumpAndSettle();
-    await snap('14_plot_graphs_end');
-    await tapText(tester, 'Graphs');
+    // Large screens always show the graphs and have no button for them.
+    if (find.text('Graphs').evaluate().isNotEmpty) {
+      await tapText(tester, 'Graphs');
+      await snap('13_plot_graphs');
+      // The lower of the two graphs.
+      await tester.dragFrom(
+        tester.getCenter(find.text('More')) - const Offset(0, 80),
+        const Offset(0, -1500),
+      );
+      await tester.pumpAndSettle();
+      await snap('14_plot_graphs_end');
+      await tapText(tester, 'Graphs');
+    }
 
     await tapText(tester, 'More');
     await snap('15_more_menu');

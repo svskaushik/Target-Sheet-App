@@ -53,6 +53,9 @@ class _GraphPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // An open keyboard can squeeze a graph, or the target it takes its scale
+    // from, to nothing. There is then nothing to lay out.
+    if (size.shortestSide < 8 || transform.pxPerMm <= 0) return;
     final textStyle = TextStyle(
       color: style.ink,
       fontSize: 11,

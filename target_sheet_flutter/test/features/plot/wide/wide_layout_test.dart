@@ -11,6 +11,8 @@ import '../support.dart';
 const landscapePhone = Size(844, 390);
 const tablet = Size(820, 1180);
 const wideTablet = Size(1180, 820);
+const smallWideTablet = Size(960, 600);
+const uprightTablets = [tablet, Size(600, 960), Size(800, 1280)];
 
 Finder graph(GraphAxis axis) =>
     find.byWidgetPredicate((w) => w is ShotGraph && w.axis == axis);
@@ -62,7 +64,23 @@ void main() {
   }
 
   for (final scale in [1.0, 2.0]) {
-    for (final size in [tablet, wideTablet]) {
+    for (final size in uprightTablets) {
+      testWidgets('$size upright at ${scale}x', (tester) async {
+        await open(tester, size: size, textScale: scale);
+        expect(tester.takeException(), isNull);
+        // Beside a column of controls the target would be tiny, so it is on top.
+        expect(find.byType(WideLayout), findsNothing);
+        final box = tester.getRect(find.byKey(target));
+        expect(box.width, greaterThanOrEqualTo(400));
+        expect(box.width, closeTo(box.height, 0.01));
+        await expectControlsReachable(tester);
+        expect(find.byKey(const ValueKey('row-3')), findsOneWidget);
+        expect(find.text('Graphs'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final size in [wideTablet, smallWideTablet]) {
       testWidgets('$size at ${scale}x', (tester) async {
         await open(tester, size: size, textScale: scale);
         expect(tester.takeException(), isNull);
@@ -117,6 +135,38 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 230);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  // Less the status and navigation bars.
+  for (final size in [const Size(600, 912), const Size(800, 1232)]) {
+    testWidgets('$size needs no scrolling to log or adjust', (tester) async {
+      await open(tester, size: size);
+      for (final finder in [
+        find.descendant(
+          of: find.byKey(const ValueKey('values')),
+          matching: find.text('5'),
+        ),
+        find.bySemanticsLabel('Increase Elev'),
+        find.bySemanticsLabel('Increase Wind'),
+      ]) {
+        expect(finder.hitTestable(), findsWidgets);
+      }
+      expect(
+        tester.getRect(find.byKey(target)).width,
+        greaterThanOrEqualTo(360),
+      );
+    });
+  }
+
+  for (final size in [smallWideTablet, const Size(600, 960)]) {
+    testWidgets('$size with any height of keyboard up', (tester) async {
+      await open(tester, size: size);
+      for (var inset = 0.0; inset <= 400; inset += 2) {
+        tester.view.viewInsets = FakeViewPadding(bottom: inset);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'keyboard $inset high');
+      }
     });
   }
 

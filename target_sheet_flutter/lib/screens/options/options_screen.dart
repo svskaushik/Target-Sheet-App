@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../auth/auth_provider.dart';
 import '../../data/database.dart';
 import '../../data/sight_preset_repository.dart';
 import '../../providers/options_provider.dart';
@@ -29,7 +27,6 @@ class OptionsScreen extends ConsumerWidget {
     final options = ref.watch(optionsProvider);
     final session = ref.watch(sessionProvider);
     final presetsAsync = ref.watch(_sightPresetsProvider);
-    final authAsync = ref.watch(authProvider);
 
     return Scaffold(
       backgroundColor: _colBg,
@@ -185,78 +182,6 @@ class OptionsScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                ],
-              );
-            },
-          ),
-
-          const SizedBox(height: 8),
-          const Divider(color: _colBorder),
-          const SizedBox(height: 8),
-
-          // ── Account ──────────────────────────────────────────────────────
-          const Text('ACCOUNT',
-              style: TextStyle(
-                  color: _colText2,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1)),
-          const SizedBox(height: 12),
-
-          authAsync.when(
-            loading: () => const Center(
-                child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: CircularProgressIndicator(strokeWidth: 2))),
-            error: (_, _) => const SizedBox.shrink(),
-            data: (auth) {
-              if (auth.status == AuthStatus.signedIn) {
-                return Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Signed in',
-                              style: TextStyle(
-                                  color: _colText2,
-                                  fontSize: 11)),
-                          if (auth.email != null)
-                            Text(auth.email!,
-                                style: const TextStyle(
-                                    color: _colText, fontSize: 13)),
-                        ],
-                      ),
-                    ),
-                    OutlinedButton(
-                      onPressed: () =>
-                          ref.read(authProvider.notifier).signOut(),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFA32D2D),
-                        side: const BorderSide(color: Color(0xFFA32D2D)),
-                      ),
-                      child: const Text('Sign out'),
-                    ),
-                  ],
-                );
-              }
-              // offline or signedOut
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    'Sign in to sync your data across devices.',
-                    style: TextStyle(color: _colText2, fontSize: 13),
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () => context.push('/auth/sign-in'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _colAccent,
-                      foregroundColor: const Color(0xFFFFFFFF),
-                    ),
-                    child: const Text('Sign in / Create account'),
-                  ),
                 ],
               );
             },

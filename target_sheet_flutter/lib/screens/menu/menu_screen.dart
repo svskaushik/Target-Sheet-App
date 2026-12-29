@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../auth/auth_provider.dart';
 import '../../data/scorecard_repository.dart';
 import '../../providers/session_provider.dart';
 
@@ -35,7 +34,6 @@ class MenuScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasDraftAsync = ref.watch(_hasDraftProvider);
-    final authAsync = ref.watch(authProvider);
 
     return Scaffold(
       backgroundColor: _colBg,
@@ -76,21 +74,6 @@ class MenuScreen extends ConsumerWidget {
                   'Fullbore target-rifle scoring',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: _colText2, fontSize: 13),
-                ),
-                authAsync.maybeWhen(
-                  data: (auth) => auth.status == AuthStatus.signedIn &&
-                          auth.email != null
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            auth.email!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                color: _colText2, fontSize: 11),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                  orElse: () => const SizedBox.shrink(),
                 ),
                 const SizedBox(height: 40),
 

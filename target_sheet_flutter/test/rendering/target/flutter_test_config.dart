@@ -1,16 +1,13 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:alchemist/alchemist.dart';
 
-/// Only the CI images are kept. They are made by the update-goldens workflow and
-/// compared on Linux only, as other platforms render edges differently
+/// Only the CI images are kept: they are made by the update-goldens workflow
 /// (docs/spec/05-architecture.md section 6).
 Future<void> testExecutable(FutureOr<void> Function() testMain) =>
     AlchemistConfig.runWithConfig(
-      config: AlchemistConfig(
-        platformGoldensConfig: const PlatformGoldensConfig(enabled: false),
-        ciGoldensConfig: CiGoldensConfig(enabled: Platform.isLinux),
+      config: const AlchemistConfig(
+        platformGoldensConfig: PlatformGoldensConfig(enabled: false),
       ),
       run: () async => testMain(),
     );

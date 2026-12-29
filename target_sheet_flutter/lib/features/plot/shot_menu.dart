@@ -5,8 +5,6 @@ import 'package:targetsheet_core/core.dart';
 import '../../state/session.dart';
 import 'dialogs.dart';
 
-const double _nudgeMoa = 0.1;
-
 Future<void> showShotMenu(BuildContext context, String shotId) =>
     showScrollingSheet<void>(context, (_) => _ShotMenu(shotId));
 
@@ -24,19 +22,18 @@ class _ShotMenu extends ConsumerWidget {
     final x = shot.xMm, y = shot.yMm;
     // Moving a shot needs its target, to score it again.
     final movable = x != null && faceById(series.faceId) != null;
-    final step =
-        Distance(series.distanceValue, series.distanceUnit).mmPerMoa *
-        _nudgeMoa;
+    final distance = Distance(series.distanceValue, series.distanceUnit);
 
-    Widget nudge(String label, IconData icon, double dx, double dy) =>
+    void move(int right, int up) {
+      final to = nudged(ModelPoint(x!, y!), distance, right: right, up: up);
+      session.updateShot(shot.copyWith(xMm: () => to.xMm, yMm: () => to.yMm));
+    }
+
+    Widget nudge(String label, IconData icon, int right, int up) =>
         IconButton.outlined(
           tooltip: label,
           style: IconButton.styleFrom(minimumSize: const Size(56, 56)),
-          onPressed: movable
-              ? () => session.updateShot(
-                  shot.copyWith(xMm: () => x + dx, yMm: () => y! + dy),
-                )
-              : null,
+          onPressed: movable ? () => move(right, up) : null,
           icon: Icon(icon),
         );
 
@@ -49,10 +46,10 @@ class _ShotMenu extends ConsumerWidget {
           spacing: 8,
           children: [
             const Text('Nudge'),
-            nudge('Nudge left', Icons.arrow_back, -step, 0),
-            nudge('Nudge up', Icons.arrow_upward, 0, step),
-            nudge('Nudge down', Icons.arrow_downward, 0, -step),
-            nudge('Nudge right', Icons.arrow_forward, step, 0),
+            nudge('Nudge left', Icons.arrow_back, -1, 0),
+            nudge('Nudge up', Icons.arrow_upward, 0, 1),
+            nudge('Nudge down', Icons.arrow_downward, 0, -1),
+            nudge('Nudge right', Icons.arrow_forward, 1, 0),
           ],
         ),
         SwitchListTile(

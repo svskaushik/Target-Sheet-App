@@ -13,9 +13,13 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 ## Waves
 | Wave | Cards | PR | Checks |
 |---|---|---|---|
+| M0-1 | F1 | see pull request for wave/M0-1 | core analyze clean, 93 tests; app analyze clean, 1 test; debug APK builds; agent checked airplane mode on Pixel_9 |
 
 ## Open problems
 - `flutter doctor` reports unaccepted Android licences (harmless unless a build fails).
+- X1 (M4): core `backup/` may need `csv`/`uuid` in the core pubspec (orchestrator edit).
+- F2: iOS build not tried yet; may need a higher deployment target.
+- `package_info_plus` still applies the Kotlin Gradle Plugin (future Flutter will reject it).
 
 ## Next step
-M0 wave 1: F1.
+M0 wave 2: F2.

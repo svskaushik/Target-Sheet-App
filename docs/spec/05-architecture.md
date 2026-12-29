@@ -95,6 +95,8 @@ ShotKind? nextShotKind(Series s);            // null when complete
 List<Conversion> conversionOptions(Series s);
 ({int points, int v, int fired}) totalOf(Series s);
 
+double stepByClicks(double? moa, int clicks, int clicksPerMoa);   // in sights/; null counts as 0
+ModelPoint nudged(ModelPoint from, Distance distance, {int right = 0, int up = 0});  // in sights/; steps of 0.1 MOA
 Shot withCall(Shot s, ShotCall? call);       // sets excludedFromGroup as in 02 §5
 
 // sights: wind + is right, elevation + is up

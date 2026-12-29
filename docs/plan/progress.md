@@ -24,6 +24,7 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 | M2-3 | L6 | wave/M2-3 | reviewed; 5 defects fixed; 305 core tests |
 | M2-4 | L7, L8a, L8b | wave/M2-4 | follow-ups added: full shot table on wide layouts, extra sighter in quick table, stepper at 200% text, conversion asked before "Finish it" |
 | M2-5 | L9 | wave/M2-5 | old code removed; 217 core and 314 app tests |
+| M2-6 | L10 | wave/M2-6 | whole-app test 3 of 3 with a real process kill, airplane mode; two bugs it found are fixed; 318 app tests |
 
 ## Spec gaps filled
 - 05 §2: minimum iOS 14.0 (`file_picker` requires it; CI iOS build failed at 13.0).
@@ -35,6 +36,8 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - 05 §3: added `stepByClicks` and `nudged` so widgets do no sight arithmetic.
 
 ## Open problems
+- Whole-app test: `dart test_driver/m2.dart test 3` with an emulator running (needs `FLUTTER`, `JAVA_HOME`, `ANDROID_HOME`); CI does not run it.
+- Small polish for after the field test: call arrows are small; shot chips run label and value together; the Fit button covers the frame's corner.
 - B5/B6: the Settings gear (04 §2) is missing until there is a settings screen.
 - Shoot tab: "el" on a Start-again row is the saved setting, not the elevation last fired. Check in the field test.
 - Shot table does not show the plot-differs mark (the strip does).
@@ -59,4 +62,8 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - `package_info_plus` still applies the Kotlin Gradle Plugin (future Flutter will reject it).
 
 ## Next step
-M1 gate passed (all three items). M2 wave 6: L10, then STOP for the owner's field test.
+M1 gate passed (all three items). **STOPPED: waiting for the owner's M2 field test** (roadmap M2). Then M3 wave 1: B1 to B4. Fix the plot screen first if the timing targets are missed.
+
+## Waiting on the owner (M2 stop)
+- Field test on a real phone with the APK in `C:\dev\targetsheet-handover\`.
+- Confirm: restoring a deleted in-progress series while another is open makes it `finished`.

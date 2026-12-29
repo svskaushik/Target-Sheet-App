@@ -71,6 +71,13 @@ void main() {
         }
       });
 
+      test('a selected row stays readable', () {
+        expect(
+          contrast(c.onSurface, c.secondaryContainer),
+          greaterThanOrEqualTo(7),
+        );
+      });
+
       test('score and sight values reach 7:1', () {
         expect(contrast(c.onSurface, c.surface), greaterThanOrEqualTo(7));
       });

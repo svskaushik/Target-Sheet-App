@@ -67,3 +67,12 @@ M1 gate passed (all three items). **STOPPED: waiting for the owner's M2 field te
 ## Waiting on the owner (M2 stop)
 - Field test on a real phone with the APK in `C:\dev\targetsheet-handover\`.
 - Confirm: restoring a deleted in-progress series while another is open makes it `finished`.
+
+## Tablet check (2026-12-29, after the M2 stop)
+
+The owner's friend will test on an Android tablet as well as a phone. Branch `task/tablet-keyboard`, merged by pull request.
+
+- Upright tablets now use the phone layout with the shot table under the controls (04 §5.2 changed). The side-by-side layout left an 8-inch target about 140 dp wide.
+- Fixed: graphs threw while drawing when the keyboard squeezed them on a small landscape tablet.
+- Checked: 329 app tests; screen walk-through on an emulator at 600x960, 800x1280, 960x600 and 1280x800 dp (light theme).
+- Not checked: a real tablet. In 8-inch landscape the target is about 290 dp, smaller than on a phone.

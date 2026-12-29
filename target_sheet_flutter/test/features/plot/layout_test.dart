@@ -93,13 +93,16 @@ void main() {
     }
   }
 
-  testWidgets('landscape and tablets use the wide layout', (tester) async {
+  testWidgets('only landscape uses the wide layout', (tester) async {
     await open(tester, size: const Size(844, 390));
     expect(find.byType(WideLayout), findsOneWidget);
     expect(tester.takeException(), isNull);
-    tester.view.physicalSize = const Size(820, 1180);
+    tester.view.physicalSize = const Size(1180, 820);
     await tester.pumpAndSettle();
     expect(find.byType(WideLayout), findsOneWidget);
+    tester.view.physicalSize = const Size(820, 1180);
+    await tester.pumpAndSettle();
+    expect(find.byType(WideLayout), findsNothing);
     tester.view.physicalSize = phone;
     await tester.pumpAndSettle();
     expect(find.byType(WideLayout), findsNothing);

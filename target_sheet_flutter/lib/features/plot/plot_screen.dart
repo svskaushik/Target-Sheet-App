@@ -35,6 +35,10 @@ const double _minTarget = 280;
 /// What the lower part is left with, if possible, and at the very least.
 const double _wantedLower = 160, _minLower = 96;
 
+/// An upright tablet has height to spare for the values, call and sight rows,
+/// so that logging a shot and changing a sight need no scrolling.
+const double _wantedLowerTablet = 360;
+
 /// Shows the series of [seriesSessionProvider], and leaves when it closes.
 class PlotScreen extends ConsumerStatefulWidget {
   const PlotScreen({super.key});
@@ -348,15 +352,15 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
     ],
   );
 
-  /// Landscape and tablets (04 §5.2).
+  /// Landscape (04 §5.2). An upright tablet stacks like a phone, or the target
+  /// would be squeezed beside the controls.
   static bool _isWide(Size size) =>
-      size.shortestSide >= 600 ||
-      (size.width > size.height &&
-          (size.width >= 600 || WideLayout.isPhone(size)));
+      size.width > size.height &&
+      (size.width >= 600 || WideLayout.isPhone(size));
 
   Widget _bottomBar() {
     final size = MediaQuery.sizeOf(context);
-    // Large screens always show both graphs.
+    // A large screen in landscape always shows both graphs.
     final graphsButton = !_isWide(size) || WideLayout.isPhone(size);
     Widget button(String label, VoidCallback? onPressed, {bool main = false}) {
       const style = ButtonStyle(
@@ -438,6 +442,18 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
       onNext: close,
     );
 
+    // A past shoot's quick table is its shot table.
+    final table = series.entryMode == EntryMode.live
+        ? ShotTable(
+            series: series,
+            currentId: open?.id,
+            nextLabel: nextLabel,
+            onShot: toggle,
+            onNext: close,
+          )
+        : null;
+    final size = MediaQuery.sizeOf(context);
+
     Widget controls = PlotControls(
       series: series,
       openShot: open,
@@ -465,23 +481,14 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
             ),
     );
 
-    if (_isWide(MediaQuery.sizeOf(context))) {
+    if (_isWide(size)) {
       return WideLayout(
         target: target,
         elevationGraph: graph(GraphAxis.elevation),
         windGraph: graph(GraphAxis.wind),
         shotStrip: strip,
         controls: controls,
-        // A past shoot's quick table is its shot table.
-        shotTable: series.entryMode == EntryMode.live
-            ? ShotTable(
-                series: series,
-                currentId: open?.id,
-                nextLabel: nextLabel,
-                onShot: toggle,
-                onNext: close,
-              )
-            : null,
+        shotTable: table,
         showGraphs: _graphs,
         leftHanded: settings.leftHanded,
       );
@@ -496,7 +503,13 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
           math.min(
             math.min(
               constraints.maxWidth,
-              math.max(_minTarget, room - _wantedLower),
+              math.max(
+                _minTarget,
+                room -
+                    (size.shortestSide >= 600
+                        ? _wantedLowerTablet
+                        : _wantedLower),
+              ),
             ),
             room - _minLower,
           ),
@@ -526,6 +539,12 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
                             child: graph(GraphAxis.elevation),
                           ),
                         ],
+                      )
+                    // An upright tablet has room for every shot as well.
+                    : table != null && size.shortestSide >= 600
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [controls, const Divider(), table],
                       )
                     : controls,
               ),

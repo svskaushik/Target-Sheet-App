@@ -45,4 +45,29 @@ void main() {
     }
     expect(find.byType(ShotGraph), findsNWidgets(2));
   });
+
+  // The keyboard can leave no room for the target, and its zero scale reaches
+  // the graphs a frame before they are next resized.
+  testWidgets('a target with no scale draws no graph', (tester) async {
+    final f = face('icfra-tr-600y@2024');
+    for (final axis in GraphAxis.values) {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 140,
+              height: 70,
+              child: ShotGraph(
+                series: twoAndTen(f),
+                axis: axis,
+                transform: ViewTransform.fit(Size.zero, f),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
 }

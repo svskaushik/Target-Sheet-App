@@ -13,6 +13,7 @@ Start here. This folder defines what TargetSheet is, how it must behave, and the
 | 7 | [plan/roadmap.md](plan/roadmap.md) | Milestones and the gate at the end of each |
 | 8 | [plan/build-plan.md](plan/build-plan.md) | Task cards for Sonnet subagents, and how to run them |
 | 9 | [plan/decisions.md](plan/decisions.md) | Decisions made, and the ones waiting for the owner |
+| 10 | [plan/kickoff-prompt.md](plan/kickoff-prompt.md) | The prompt that starts or resumes the build in a new chat |
 
 Supporting material:
 

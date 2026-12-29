@@ -19,6 +19,7 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 | M1-1 | C0 | wave/M1-1 | reviewed, no defects |
 | M1-2 | C1 to C4 | wave/M1-2 | each reviewed, no defects |
 | M1-3 | C5 | wave/M1-3 | 35 of 35 faces match the rulebooks; 301 core tests |
+| M2-1 | L1, L2, L3 | wave/M2-1 | L1 reviewed, two defects fixed; images made on Linux CI and checked |
 
 ## Spec gaps filled
 - 05 §2: minimum iOS 14.0 (`file_picker` requires it; CI iOS build failed at 13.0).
@@ -26,8 +27,11 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - 02 §2.1: `TargetFace` has no `discipline` field in v1.0 (05 §3 omits it).
 - 05 §3: added `withCall` for the call rules in 02 §5.
 - C1: the spec gives `validFrom` only for NRA UK; ICFRA and DCRA use 2024-01-01 as a placeholder. Face labels are `<body> <distance>`.
+- 03 §4: restoring a deleted in-progress series while another is open makes it `finished`. **Tell the owner at the M2 stop.**
 
 ## Open problems
+- L4/L7: call `purgeDeleted(db, DriftSnapshotStore(db))` at app start; no one calls it yet. The database class is `TargetSheetDatabase`.
+- `test/data/generated/schema_v1.dart`: re-add its `ignore_for_file` after regenerating.
 - For the owner (from `docs/research/05-face-audit.md`): NRAA tables give a 1200 mm target at 400 while its text says 1800; the app uses 1800 (ICFRA). NRA UK's long-range column names no distances; 800/900/1000 yd is the spec's reading.
 - L5: the whole-MOA graph shift when a point would leave the view (02 §7) is the renderer's job; core does not do it.
 - L6/L7: the UI hides the suggestion (quiet mode, past series, finished); `suggestedSetting` does not check.
@@ -42,4 +46,4 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - `package_info_plus` still applies the Kotlin Gradle Plugin (future Flutter will reject it).
 
 ## Next step
-M1 gate passed (all three items). Merge the M1 wave pull requests in order, then M2 wave 1: L1, L2, L3.
+M1 gate passed (all three items). M2 wave 2: L4, L5.

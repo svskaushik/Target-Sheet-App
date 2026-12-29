@@ -89,6 +89,7 @@ Every field is optional. Unknown fields are kept when saving.
 - `saveSeries` writes the series and **all** its shots in one transaction, updating by id and soft-deleting any that are gone. A shot in the list always has `deletedAt` cleared, so undoing a delete works. It **always** sets the series' `updatedAt`, even if only a shot changed; restore depends on this.
 - The screen updates at once, and the write starts at once. Writes run in order. **A failed write shows a banner that stays until a retry succeeds.** Never hide it.
 - One series at most is `inProgress`. Starting another, live or past, asks to finish or discard the first.
+- Restoring a deleted in-progress series while another is in progress brings it back as `finished` (as import does, §5 rule 8).
 - Editing a finished series keeps its status. A series in progress stays untouched in the database and can still be resumed.
 - Undo is a list of earlier `Series` values in memory. Undoing saves too. After a restart the list is empty, but shots can still be edited. Starting, finishing or opening a series also empties it, so undo can never un-finish a series.
 

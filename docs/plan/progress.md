@@ -23,6 +23,7 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 | M2-2 | L4, L5 | wave/M2-2 | L4 reviewed, no defects; 160 app tests |
 | M2-3 | L6 | wave/M2-3 | reviewed; 5 defects fixed; 305 core tests |
 | M2-4 | L7, L8a, L8b | wave/M2-4 | follow-ups added: full shot table on wide layouts, extra sighter in quick table, stepper at 200% text, conversion asked before "Finish it" |
+| M2-5 | L9 | wave/M2-5 | old code removed; 217 core and 314 app tests |
 
 ## Spec gaps filled
 - 05 §2: minimum iOS 14.0 (`file_picker` requires it; CI iOS build failed at 13.0).
@@ -58,4 +59,4 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - `package_info_plus` still applies the Kotlin Gradle Plugin (future Flutter will reject it).
 
 ## Next step
-M1 gate passed (all three items). M2 wave 5: L9.
+M1 gate passed (all three items). M2 wave 6: L10, then STOP for the owner's field test.

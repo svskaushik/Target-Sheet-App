@@ -1,5 +1,5 @@
 import '../faces/target_face.dart';
-import '../geometry/coordinate_system.dart';
+import '../geometry/model_point.dart';
 
 double defaultGaugeMm(RuleBody body, TargetSystem system, {double? bulletMm}) {
   const standard = 7.82;

@@ -19,8 +19,12 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 
 ## Spec gaps filled
 - 05 §2: minimum iOS 14.0 (`file_picker` requires it; CI iOS build failed at 13.0).
+- 05 §3: named the `AppSettings` fields, types and defaults (needed by L1).
+- 02 §2.1: `TargetFace` has no `discipline` field in v1.0 (05 §3 omits it).
 
 ## Open problems
+- X1: `Conditions.fromJson` throws `ArgumentError` on an unknown light/weather/mirage value; backup import must turn that into a typed error.
+- Cards: `Distance(value, unit)` is positional; `copyWith` clears a field with `field: () => null`.
 - `flutter doctor` reports unaccepted Android licences (harmless unless a build fails).
 - X1 (M4): core `backup/` may need `csv`/`uuid` in the core pubspec (orchestrator edit).
 - Release builds need an untracked `android/key.properties` (storeFile, storePassword, keyAlias, keyPassword); S1.

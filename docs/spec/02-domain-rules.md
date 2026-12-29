@@ -33,6 +33,8 @@ halves away from zero. Store the snapped double. Show quarters and eighths as de
 
 ### 2.1 Faces are data
 
+In v1.0 the discipline is always target rifle, so `TargetFace` has no field for it.
+
 A face has: id, body, discipline, distance, edition, first valid date, rule source, aiming-mark diameter, frame size, and a list of
 zones from the inside out. Each zone has a key, points, tally flag and **diameter as published**.
 

@@ -16,6 +16,9 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 | M0-1 | F1 | [#1](https://github.com/svskaushik/Target-Sheet-App/pull/1) merged | core analyze clean, 93 tests; app analyze clean, 1 test; debug APK builds; agent checked airplane mode on Pixel_9 |
 | M0-2 | F2 | [#2](https://github.com/svskaushik/Target-Sheet-App/pull/2) merged | core 93 tests, app 1 test, analyze and format clean; guards shown to fail locally |
 | M0-3 | F3 | wave/M0-3 | all tests, analyze, format, debug APK; release manifest has no INTERNET; opens on Pixel_9 in airplane mode |
+| M1-1 | C0 | wave/M1-1 | reviewed, no defects |
+| M1-2 | C1 to C4 | wave/M1-2 | each reviewed, no defects |
+| M1-3 | C5 | wave/M1-3 | 35 of 35 faces match the rulebooks; 301 core tests |
 
 ## Spec gaps filled
 - 05 §2: minimum iOS 14.0 (`file_picker` requires it; CI iOS build failed at 13.0).
@@ -25,6 +28,7 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - C1: the spec gives `validFrom` only for NRA UK; ICFRA and DCRA use 2024-01-01 as a placeholder. Face labels are `<body> <distance>`.
 
 ## Open problems
+- For the owner (from `docs/research/05-face-audit.md`): NRAA tables give a 1200 mm target at 400 while its text says 1800; the app uses 1800 (ICFRA). NRA UK's long-range column names no distances; 800/900/1000 yd is the spec's reading.
 - L5: the whole-MOA graph shift when a point would leave the view (02 §7) is the renderer's job; core does not do it.
 - L6/L7: the UI hides the suggestion (quiet mode, past series, finished); `suggestedSetting` does not check.
 - L1/L4: scoring assumes `Series.shots` holds only live (not deleted) shots, in `seq` order; the session sets `sightersDone`.
@@ -38,4 +42,4 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - `package_info_plus` still applies the Kotlin Gradle Plugin (future Flutter will reject it).
 
 ## Next step
-M0 gate passed (all three items). M1 wave 1: C0.
+M1 gate passed (all three items). Merge the M1 wave pull requests in order, then M2 wave 1: L1, L2, L3.

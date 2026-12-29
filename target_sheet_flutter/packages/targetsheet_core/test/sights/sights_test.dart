@@ -80,6 +80,16 @@ void main() {
       expect(b, a);
     });
 
+    test('does not change after it is applied', () {
+      final first = suggestedSetting(series(workedShots()))!;
+      final applied = series(
+        workedShots(),
+        currentWindMoa: first.wind,
+        currentElevMoa: first.elev,
+      );
+      expect(suggestedSetting(applied), first);
+    });
+
     test('needs two included shots', () {
       expect(suggestedSetting(series([])), isNull);
       expect(suggestedSetting(series([shot()])), isNull);

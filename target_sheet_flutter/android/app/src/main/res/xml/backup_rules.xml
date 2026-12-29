@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Back up everything except the database snapshots (docs/spec/03-data-model.md, section 5). -->
+<full-backup-content>
+    <exclude domain="file" path="snapshots/" />
+</full-backup-content>

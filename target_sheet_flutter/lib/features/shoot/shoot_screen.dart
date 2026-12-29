@@ -52,6 +52,8 @@ class _ShootScreenState extends ConsumerState<ShootScreen> {
       if (answer == null || !mounted) return;
       switch (answer) {
         case _Open.finish:
+          // The finish sheet asks, so it is finished from there.
+          if (conversionUnanswered(open)) return widget.onPlot();
           // It closes at once; only the backup count is still to come.
           unawaited(session.finish());
         case _Open.discard:

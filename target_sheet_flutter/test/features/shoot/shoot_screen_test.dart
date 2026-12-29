@@ -303,6 +303,37 @@ void main() {
       expect(find.byType(PlotScreen), findsOneWidget);
     });
 
+    testWidgets('finish it, with conversion unanswered, opens it instead', (
+      tester,
+    ) async {
+      final app = App(tester);
+      await app.returning();
+      final open = shoot(
+        'open',
+        status: SeriesStatus.inProgress,
+        zones: ['V', '5'],
+      );
+      await app.real(
+        () => app.series.saveSeries(
+          open.copyWith(
+            shots: [
+              for (final s in open.shots) s.copyWith(kind: ShotKind.sighter),
+            ],
+          ),
+        ),
+      );
+      await app.pump();
+      await app.tapText('New series');
+      await app.tap(start);
+      await app.tapText('Finish it');
+
+      expect(find.byType(PlotScreen), findsOneWidget);
+      expect(await app.finished(), isEmpty);
+      final still = (await app.inProgress())!;
+      expect(still.id, 'open');
+      expect(still.conversion, isNull);
+    });
+
     testWidgets('discard it', (tester) async {
       final app = await ask(tester);
       await app.tapText('Discard it');

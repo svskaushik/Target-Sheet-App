@@ -65,6 +65,10 @@ SeriesSetup setupFrom(
   );
 }
 
+/// Finishing now would count the sighters as not converted, unasked.
+bool conversionUnanswered(Series s) =>
+    s.conversion == null && conversionOptions(s).length > 1;
+
 /// The newest series at each of the last three distances. [newestFirst] may
 /// hold targets this version does not know; they are left out.
 List<Series> lastThreeDistances(List<Series> newestFirst) {

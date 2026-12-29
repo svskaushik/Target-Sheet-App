@@ -22,6 +22,7 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 | M2-1 | L1, L2, L3 | wave/M2-1 | L1 reviewed, two defects fixed; images made on Linux CI and checked |
 | M2-2 | L4, L5 | wave/M2-2 | L4 reviewed, no defects; 160 app tests |
 | M2-3 | L6 | wave/M2-3 | reviewed; 5 defects fixed; 305 core tests |
+| M2-4 | L7, L8a, L8b | wave/M2-4 | follow-ups added: full shot table on wide layouts, extra sighter in quick table, stepper at 200% text, conversion asked before "Finish it" |
 
 ## Spec gaps filled
 - 05 §2: minimum iOS 14.0 (`file_picker` requires it; CI iOS build failed at 13.0).
@@ -33,6 +34,9 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - 05 §3: added `stepByClicks` and `nudged` so widgets do no sight arithmetic.
 
 ## Open problems
+- B5/B6: the Settings gear (04 §2) is missing until there is a settings screen.
+- Shoot tab: "el" on a Start-again row is the saved setting, not the elevation last fired. Check in the field test.
+- Shot table does not show the plot-differs mark (the strip does).
 - B3: show "Average corrected" for finished series (02 §6.1; the plot screen does not).
 - X6: screen reader does not read a shot's offset ("0.25 right", 04 §13).
 - Phone Graphs view puts the elevation graph below the wind graph, not level with the target (04 §5); check in the M2 field test.
@@ -54,4 +58,4 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - `package_info_plus` still applies the Kotlin Gradle Plugin (future Flutter will reject it).
 
 ## Next step
-M1 gate passed (all three items). M2 wave 4: L7, L8a, L8b.
+M1 gate passed (all three items). M2 wave 5: L9.

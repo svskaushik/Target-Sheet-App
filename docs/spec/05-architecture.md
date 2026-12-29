@@ -95,6 +95,8 @@ ShotKind? nextShotKind(Series s);            // null when complete
 List<Conversion> conversionOptions(Series s);
 ({int points, int v, int fired}) totalOf(Series s);
 
+Shot withCall(Shot s, ShotCall? call);       // sets excludedFromGroup as in 02 §5
+
 // sights: wind + is right, elevation + is up
 double snapToClicks(double moa, int clicksPerMoa);
 ({double wind, double elev})? correctedOf(Shot s, double mmPerMoa);

@@ -21,8 +21,13 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - 05 §2: minimum iOS 14.0 (`file_picker` requires it; CI iOS build failed at 13.0).
 - 05 §3: named the `AppSettings` fields, types and defaults (needed by L1).
 - 02 §2.1: `TargetFace` has no `discipline` field in v1.0 (05 §3 omits it).
+- 05 §3: added `withCall` for the call rules in 02 §5.
+- C1: the spec gives `validFrom` only for NRA UK; ICFRA and DCRA use 2024-01-01 as a placeholder. Face labels are `<body> <distance>`.
 
 ## Open problems
+- L5: the whole-MOA graph shift when a point would leave the view (02 §7) is the renderer's job; core does not do it.
+- L6/L7: the UI hides the suggestion (quiet mode, past series, finished); `suggestedSetting` does not check.
+- L1/L4: scoring assumes `Series.shots` holds only live (not deleted) shots, in `seq` order; the session sets `sightersDone`.
 - X1: `Conditions.fromJson` throws `ArgumentError` on an unknown light/weather/mirage value; backup import must turn that into a typed error.
 - Cards: `Distance(value, unit)` is positional; `copyWith` clears a field with `field: () => null`.
 - `flutter doctor` reports unaccepted Android licences (harmless unless a build fails).

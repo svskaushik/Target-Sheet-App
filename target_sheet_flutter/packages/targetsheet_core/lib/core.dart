@@ -13,6 +13,7 @@ export 'model/rifle.dart';
 export 'model/series.dart';
 export 'model/shot.dart';
 export 'model/sight_record.dart';
+export 'scoring/calls.dart';
 export 'scoring/series_scoring.dart';
 export 'scoring/zones.dart';
 export 'sights/graph_data.dart';

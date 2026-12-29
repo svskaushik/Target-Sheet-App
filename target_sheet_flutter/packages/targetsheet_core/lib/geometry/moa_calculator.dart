@@ -7,8 +7,7 @@ const double _moaInchesPerYard = 0.01047;
 const double _metresToYards = 1.09361;
 
 /// Physical size of 1 MOA at [yards] yards, in mm.
-double moaSizeAtYards(double yards) =>
-    yards * _moaInchesPerYard * _inchesToMm;
+double moaSizeAtYards(double yards) => yards * _moaInchesPerYard * _inchesToMm;
 
 /// Physical size of 1 MOA at [metres] metres, in mm.
 double moaSizeAtMetres(double metres) =>

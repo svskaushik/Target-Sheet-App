@@ -9,14 +9,14 @@ import '../../rendering/graph_painter.dart';
 import 'target_canvas.dart';
 
 // Colour palette (constants.py)
-const _colAccent  = Color(0xFFBA7517);
-const _colText    = Color(0xFF111827);
-const _colText2   = Color(0xFF6B7280);
-const _colBg      = Color(0xFFF7F2E8);
-const _colBg2     = Color(0xFFF7F2E8);
-const _colBorder  = Color(0xFFE5E7EB);
-const _colNavBg   = Color(0xFFEDE8DC);
-const _colRecBg   = Color(0xFFFEFBF0);
+const _colAccent = Color(0xFFBA7517);
+const _colText = Color(0xFF111827);
+const _colText2 = Color(0xFF6B7280);
+const _colBg = Color(0xFFF7F2E8);
+const _colBg2 = Color(0xFFF7F2E8);
+const _colBorder = Color(0xFFE5E7EB);
+const _colNavBg = Color(0xFFEDE8DC);
+const _colRecBg = Color(0xFFFEFBF0);
 
 String _fmtScore(double v) =>
     v == v.truncateToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
@@ -36,8 +36,10 @@ class ShootScreen extends ConsumerWidget {
       backgroundColor: _colBg,
       appBar: AppBar(
         backgroundColor: _colNavBg,
-        title: Text(face.label,
-            style: const TextStyle(color: _colText, fontWeight: FontWeight.bold)),
+        title: Text(
+          face.label,
+          style: const TextStyle(color: _colText, fontWeight: FontWeight.bold),
+        ),
         elevation: 0,
         actions: [
           IconButton(
@@ -111,10 +113,7 @@ class _WideLayout extends StatelessWidget {
           ),
         ),
         Container(width: 1, color: _colBorder),
-        SizedBox(
-          width: 300,
-          child: _ControlPanel(session: session),
-        ),
+        SizedBox(width: 300, child: _ControlPanel(session: session)),
       ],
     );
   }
@@ -153,8 +152,8 @@ class _ControlPanel extends ConsumerWidget {
     final nextLabel = switch (nextType) {
       ShotType.sighterA => 'Next: Sighter A',
       ShotType.sighterB => 'Next: Sighter B',
-      ShotType.scored   => 'Next: Shot ${total.n + 1}',
-      null              => 'String complete',
+      ShotType.scored => 'Next: Shot ${total.n + 1}',
+      null => 'String complete',
     };
 
     return SingleChildScrollView(
@@ -166,23 +165,36 @@ class _ControlPanel extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Text(nextLabel,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, color: _colText)),
-              ),
-              Text(_fmtScore(total.tot),
+                child: Text(
+                  nextLabel,
                   style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'Courier',
-                      color: _colText)),
+                    fontWeight: FontWeight.bold,
+                    color: _colText,
+                  ),
+                ),
+              ),
+              Text(
+                _fmtScore(total.tot),
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'Courier',
+                  color: _colText,
+                ),
+              ),
               if (total.v > 0)
-                Text('  v${total.v}',
-                    style: const TextStyle(
-                        fontFamily: 'Courier', color: _colText2)),
+                Text(
+                  '  v${total.v}',
+                  style: const TextStyle(
+                    fontFamily: 'Courier',
+                    color: _colText2,
+                  ),
+                ),
               const SizedBox(width: 8),
-              Text('${total.n}/${session.shootLen}',
-                  style: const TextStyle(color: _colText2, fontSize: 12)),
+              Text(
+                '${total.n}/${session.shootLen}',
+                style: const TextStyle(color: _colText2, fontSize: 12),
+              ),
             ],
           ),
           const Divider(color: _colBorder),
@@ -209,16 +221,15 @@ class _ControlPanel extends ConsumerWidget {
           Row(
             children: [
               OutlinedButton(
-                onPressed:
-                    session.shots.isEmpty ? null : notifier.undo,
+                onPressed: session.shots.isEmpty ? null : notifier.undo,
                 child: const Text('Undo'),
               ),
               const SizedBox(width: 8),
               OutlinedButton(
-                onPressed:
-                    session.shots.isEmpty ? null : notifier.discard,
+                onPressed: session.shots.isEmpty ? null : notifier.discard,
                 style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFA32D2D)),
+                  foregroundColor: const Color(0xFFA32D2D),
+                ),
                 child: const Text('Discard'),
               ),
             ],
@@ -255,8 +266,7 @@ class _ControlPanel extends ConsumerWidget {
                       ),
                     );
                     if (ok != true) return;
-                    await notifier.commitString(
-                        targetNumber: ctrl.text.trim());
+                    await notifier.commitString(targetNumber: ctrl.text.trim());
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -299,24 +309,32 @@ class _DialToRow extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
       child: Row(
         children: [
-          const Text('Dial to:',
-              style: TextStyle(color: _colText2, fontSize: 12)),
+          const Text(
+            'Dial to:',
+            style: TextStyle(color: _colText2, fontSize: 12),
+          ),
           const SizedBox(width: 8),
           const Text('W', style: TextStyle(color: _colText2, fontSize: 12)),
           const SizedBox(width: 4),
-          Text(windLabel(rec.w),
-              style: const TextStyle(
-                  color: _colAccent,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Courier')),
+          Text(
+            windLabel(rec.w),
+            style: const TextStyle(
+              color: _colAccent,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Courier',
+            ),
+          ),
           const SizedBox(width: 8),
           const Text('E', style: TextStyle(color: _colText2, fontSize: 12)),
           const SizedBox(width: 4),
-          Text(elevLabel(rec.e),
-              style: const TextStyle(
-                  color: _colAccent,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Courier')),
+          Text(
+            elevLabel(rec.e),
+            style: const TextStyle(
+              color: _colAccent,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Courier',
+            ),
+          ),
           const Spacer(),
           TextButton(
             onPressed: () {
@@ -333,8 +351,7 @@ class _DialToRow extends ConsumerWidget {
                 n.adjustElev(eSteps > 0 ? 1 : -1);
               }
             },
-            child: const Text('Apply',
-                style: TextStyle(color: _colAccent)),
+            child: const Text('Apply', style: TextStyle(color: _colAccent)),
           ),
         ],
       ),
@@ -361,7 +378,12 @@ class _DialRow extends ConsumerWidget {
           decIcon: '−',
           incIcon: '+',
         ),
-        Container(width: 1, height: 40, color: _colBorder, margin: const EdgeInsets.symmetric(horizontal: 8)),
+        Container(
+          width: 1,
+          height: 40,
+          color: _colBorder,
+          margin: const EdgeInsets.symmetric(horizontal: 8),
+        ),
         _DialControl(
           label: 'Elev',
           value: elevLabel(session.elevMoa),
@@ -398,8 +420,7 @@ class _DialControl extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label,
-              style: const TextStyle(color: _colText2, fontSize: 10)),
+          Text(label, style: const TextStyle(color: _colText2, fontSize: 10)),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -408,17 +429,22 @@ class _DialControl extends StatelessWidget {
                 iconSize: 18,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                icon: Text(decIcon,
-                    style: const TextStyle(fontSize: 16, color: _colText)),
+                icon: Text(
+                  decIcon,
+                  style: const TextStyle(fontSize: 16, color: _colText),
+                ),
               ),
               Expanded(
                 child: Center(
-                  child: Text(value,
-                      style: const TextStyle(
-                          fontFamily: 'Courier',
-                          fontWeight: FontWeight.bold,
-                          color: _colText2,
-                          fontSize: 13)),
+                  child: Text(
+                    value,
+                    style: const TextStyle(
+                      fontFamily: 'Courier',
+                      fontWeight: FontWeight.bold,
+                      color: _colText2,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ),
               IconButton(
@@ -426,8 +452,10 @@ class _DialControl extends StatelessWidget {
                 iconSize: 18,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                icon: Text(incIcon,
-                    style: const TextStyle(fontSize: 16, color: _colText)),
+                icon: Text(
+                  incIcon,
+                  style: const TextStyle(fontSize: 16, color: _colText),
+                ),
               ),
             ],
           ),
@@ -444,12 +472,12 @@ class _CallRow extends ConsumerWidget {
   final List<ScoredShot> shots;
 
   static const _calls = [
-    ('pull-high',  '↑'),
-    ('pull-left',  '←'),
-    ('good',       '✓'),
+    ('pull-high', '↑'),
+    ('pull-left', '←'),
+    ('good', '✓'),
     ('pull-right', '→'),
-    ('pull-low',   '↓'),
-    ('bad',        '✕'),
+    ('pull-low', '↓'),
+    ('bad', '✕'),
   ];
 
   @override
@@ -469,10 +497,10 @@ class _CallRow extends ConsumerWidget {
                 style: OutlinedButton.styleFrom(
                   backgroundColor: cur == key
                       ? (key == 'good'
-                          ? const Color(0xFFEAF3DE)
-                          : key == 'bad'
-                              ? const Color(0xFFFCEBEB)
-                              : _colBg2)
+                            ? const Color(0xFFEAF3DE)
+                            : key == 'bad'
+                            ? const Color(0xFFFCEBEB)
+                            : _colBg2)
                       : _colBg2,
                   minimumSize: const Size(0, 36),
                   padding: EdgeInsets.zero,
@@ -498,16 +526,18 @@ class _ConversionRow extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('CONVERT SIGHTERS?',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: _colText2, fontSize: 11)),
+        const Text(
+          'CONVERT SIGHTERS?',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: _colText2, fontSize: 11),
+        ),
         const SizedBox(height: 4),
         Row(
           children: [
             for (final (cv, label) in [
               (Conversion.none, 'None'),
-              (Conversion.b,    'Score 1=B'),
-              (Conversion.ab,   'Score 1=A,2=B'),
+              (Conversion.b, 'Score 1=B'),
+              (Conversion.ab, 'Score 1=A,2=B'),
             ])
               Expanded(
                 child: Padding(

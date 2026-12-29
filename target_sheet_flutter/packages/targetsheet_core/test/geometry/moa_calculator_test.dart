@@ -32,7 +32,10 @@ void main() {
 
     test('300m ≈ 328.08y equivalent', () {
       // 300 × 1.09361 = 328.083 yards
-      expect(moaSizeAtMetres(300), closeTo(moaSizeAtYards(300 * 1.09361), 1e-6));
+      expect(
+        moaSizeAtMetres(300),
+        closeTo(moaSizeAtYards(300 * 1.09361), 1e-6),
+      );
     });
   });
 

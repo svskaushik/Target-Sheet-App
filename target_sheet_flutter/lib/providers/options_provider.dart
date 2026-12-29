@@ -16,10 +16,10 @@ final class OptionsState {
     bool? showRec,
     bool? showGraphs,
   }) => OptionsState(
-        defaultShootLen: defaultShootLen ?? this.defaultShootLen,
-        showRec: showRec ?? this.showRec,
-        showGraphs: showGraphs ?? this.showGraphs,
-      );
+    defaultShootLen: defaultShootLen ?? this.defaultShootLen,
+    showRec: showRec ?? this.showRec,
+    showGraphs: showGraphs ?? this.showGraphs,
+  );
 }
 
 class OptionsNotifier extends Notifier<OptionsState> {
@@ -36,5 +36,6 @@ class OptionsNotifier extends Notifier<OptionsState> {
   void setShowGraphs(bool v) => state = state.copyWith(showGraphs: v);
 }
 
-final optionsProvider =
-    NotifierProvider<OptionsNotifier, OptionsState>(OptionsNotifier.new);
+final optionsProvider = NotifierProvider<OptionsNotifier, OptionsState>(
+  OptionsNotifier.new,
+);

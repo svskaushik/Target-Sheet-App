@@ -16,11 +16,7 @@ final class ModelPoint {
 
   /// Import from SVG space: [outerRadiusMm] is the physical outer-ring radius.
   /// Flips y (SVG y=DOWN → model y=UP).
-  factory ModelPoint.fromSvg(
-    double svgX,
-    double svgY,
-    double outerRadiusMm,
-  ) {
+  factory ModelPoint.fromSvg(double svgX, double svgY, double outerRadiusMm) {
     final double s = outerRadiusMm / _svgOuterRadius;
     return ModelPoint(svgX * s, -svgY * s);
   }

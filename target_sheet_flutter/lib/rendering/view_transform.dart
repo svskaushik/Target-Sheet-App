@@ -9,10 +9,7 @@ const double _svgVb = 175.0;
 /// Model origin (target centre) maps to [centrePixel].
 /// [pxPerMm] grows with zoom.
 final class ViewTransform {
-  const ViewTransform({
-    required this.pxPerMm,
-    required this.centrePixel,
-  });
+  const ViewTransform({required this.pxPerMm, required this.centrePixel});
 
   /// Build a fit-to-canvas transform (zoom=1, no pan) for a given canvas size.
   /// The full target viewbox (outer ring + padding = VB*2 SVG units) is scaled
@@ -48,13 +45,14 @@ final class ViewTransform {
 
   /// Model point → canvas pixel.
   Offset toCanvas(ModelPoint p) => Offset(
-        centrePixel.dx + p.xMm * pxPerMm,
-        centrePixel.dy - p.yMm * pxPerMm, // y=UP in model → flip to y=DOWN on canvas
-      );
+    centrePixel.dx + p.xMm * pxPerMm,
+    centrePixel.dy -
+        p.yMm * pxPerMm, // y=UP in model → flip to y=DOWN on canvas
+  );
 
   /// Canvas pixel → model point.
   ModelPoint fromCanvas(Offset px) => ModelPoint(
-        (px.dx - centrePixel.dx) / pxPerMm,
-        -(px.dy - centrePixel.dy) / pxPerMm, // flip y back to y=UP
-      );
+    (px.dx - centrePixel.dx) / pxPerMm,
+    -(px.dy - centrePixel.dy) / pxPerMm, // flip y back to y=UP
+  );
 }

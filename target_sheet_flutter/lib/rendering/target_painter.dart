@@ -4,14 +4,14 @@ import 'package:targetsheet_core/targetsheet_core.dart';
 import 'view_transform.dart';
 
 // Colour palette from constants.py
-const Color _colTargetBg  = Color(0xFFF7F2E8);
+const Color _colTargetBg = Color(0xFFF7F2E8);
 const Color _colTargetInk = Color(0xFF1A1A1A);
-const Color _colGrid0     = Color(0xFF555555); // centre crosshair
+const Color _colGrid0 = Color(0xFF555555); // centre crosshair
 const Color _colGridOuter = Color(0xFF999999); // outer-ring highlight
-const Color _colGridNorm  = Color(0xFFCCCCCC); // normal grid
+const Color _colGridNorm = Color(0xFFCCCCCC); // normal grid
 const Color _colBorderBox = Color(0xFF555555);
-const Color _colDiag      = Color(0xFFBBBBBB);
-const Color _colLabel     = Color(0xFFAAAAAA);
+const Color _colDiag = Color(0xFFBBBBBB);
+const Color _colLabel = Color(0xFFAAAAAA);
 
 // VB SVG units = viewbox half-size from constants.py
 const double _svgVb = 175.0;
@@ -37,10 +37,7 @@ class TargetFacePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Background
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = _colTargetBg,
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = _colTargetBg);
 
     _drawGrid(canvas, size);
     _drawAimingCross(canvas, size);
@@ -101,16 +98,32 @@ class TargetFacePainter extends CustomPainter {
       ..color = _colDiag
       ..strokeWidth = 0.8
       ..style = PaintingStyle.stroke
-      // Dash via shader trick not supported natively; use solid thin line
-      ;
+    // Dash via shader trick not supported natively; use solid thin line
+    ;
 
     // Full diagonal cross (corner to corner)
-    canvas.drawLine(Offset(cx - extPx, cy - extPx), Offset(cx + extPx, cy + extPx), diagPaint);
-    canvas.drawLine(Offset(cx + extPx, cy - extPx), Offset(cx - extPx, cy + extPx), diagPaint);
+    canvas.drawLine(
+      Offset(cx - extPx, cy - extPx),
+      Offset(cx + extPx, cy + extPx),
+      diagPaint,
+    );
+    canvas.drawLine(
+      Offset(cx + extPx, cy - extPx),
+      Offset(cx - extPx, cy + extPx),
+      diagPaint,
+    );
 
     // Aiming mark diagonals (shorter dashed-style cross)
-    canvas.drawLine(Offset(cx - aimPx, cy - aimPx), Offset(cx + aimPx, cy + aimPx), aimPaint);
-    canvas.drawLine(Offset(cx + aimPx, cy - aimPx), Offset(cx - aimPx, cy + aimPx), aimPaint);
+    canvas.drawLine(
+      Offset(cx - aimPx, cy - aimPx),
+      Offset(cx + aimPx, cy + aimPx),
+      aimPaint,
+    );
+    canvas.drawLine(
+      Offset(cx + aimPx, cy - aimPx),
+      Offset(cx - aimPx, cy + aimPx),
+      aimPaint,
+    );
   }
 
   void _drawRings(Canvas canvas) {
@@ -122,8 +135,9 @@ class TargetFacePainter extends CustomPainter {
       final ring = face.rings[i];
       final rPx = ring.radiusMm * transform.pxPerMm;
       // Thicker line for rings >= 14% of outer radius (matches Python lw logic)
-      ringPaint.strokeWidth =
-          ring.radiusMm >= face.outerRing.radiusMm * 0.14 ? 1.8 : 1.2;
+      ringPaint.strokeWidth = ring.radiusMm >= face.outerRing.radiusMm * 0.14
+          ? 1.8
+          : 1.2;
       canvas.drawCircle(transform.centrePixel, rPx, ringPaint);
     }
   }

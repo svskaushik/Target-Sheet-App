@@ -5,11 +5,11 @@ import 'package:targetsheet_core/targetsheet_core.dart';
 import '../../providers/options_provider.dart';
 import '../../providers/session_provider.dart';
 
-const _colText   = Color(0xFF111827);
-const _colText2  = Color(0xFF6B7280);
-const _colBg     = Color(0xFFF7F2E8);
+const _colText = Color(0xFF111827);
+const _colText2 = Color(0xFF6B7280);
+const _colBg = Color(0xFFF7F2E8);
 const _colBorder = Color(0xFFE5E7EB);
-const _colNavBg  = Color(0xFFEDE8DC);
+const _colNavBg = Color(0xFFEDE8DC);
 const _colAccent = Color(0xFFBA7517);
 
 // Faces grouped by standard string (prefix before first space)
@@ -39,8 +39,10 @@ class SelectScreen extends ConsumerWidget {
       backgroundColor: _colBg,
       appBar: AppBar(
         backgroundColor: _colNavBg,
-        title: const Text('Select Distance & Standard',
-            style: TextStyle(color: _colText, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Select Distance & Standard',
+          style: TextStyle(color: _colText, fontWeight: FontWeight.bold),
+        ),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -52,12 +54,13 @@ class SelectScreen extends ConsumerWidget {
           // Shoot length selector at top
           Container(
             color: _colNavBg,
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                const Text('Shoot length: ',
-                    style: TextStyle(color: _colText2, fontSize: 13)),
+                const Text(
+                  'Shoot length: ',
+                  style: TextStyle(color: _colText2, fontSize: 13),
+                ),
                 for (final len in [10, 15])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -68,9 +71,7 @@ class SelectScreen extends ConsumerWidget {
                         ref
                             .read(optionsProvider.notifier)
                             .setDefaultShootLen(len);
-                        ref
-                            .read(sessionProvider.notifier)
-                            .setShootLen(len);
+                        ref.read(sessionProvider.notifier).setShootLen(len);
                       },
                       selectedColor: _colAccent,
                       labelStyle: TextStyle(
@@ -105,20 +106,20 @@ class SelectScreen extends ConsumerWidget {
                   for (final entry in groups[standard]!)
                     ListTile(
                       tileColor: _colBg,
-                      title: Text(entry.value.label,
-                          style: const TextStyle(
-                              color: _colText, fontSize: 15)),
+                      title: Text(
+                        entry.value.label,
+                        style: const TextStyle(color: _colText, fontSize: 15),
+                      ),
                       subtitle: Text(
                         entry.value.distanceLabel,
-                        style:
-                            const TextStyle(color: _colText2, fontSize: 12),
+                        style: const TextStyle(color: _colText2, fontSize: 12),
                       ),
-                      trailing: const Icon(Icons.chevron_right,
-                          color: _colText2),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: _colText2,
+                      ),
                       onTap: () {
-                        ref
-                            .read(sessionProvider.notifier)
-                            .setFace(entry.key);
+                        ref.read(sessionProvider.notifier).setFace(entry.key);
                         onSelected(entry.key);
                       },
                     ),

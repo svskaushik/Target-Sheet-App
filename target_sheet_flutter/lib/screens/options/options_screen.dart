@@ -7,14 +7,15 @@ import '../../providers/options_provider.dart';
 import '../../providers/session_provider.dart';
 
 const _colAccent = Color(0xFFBA7517);
-const _colText   = Color(0xFF111827);
-const _colText2  = Color(0xFF6B7280);
-const _colBg     = Color(0xFFF7F2E8);
+const _colText = Color(0xFF111827);
+const _colText2 = Color(0xFF6B7280);
+const _colBg = Color(0xFFF7F2E8);
 const _colBorder = Color(0xFFE5E7EB);
-const _colNavBg  = Color(0xFFEDE8DC);
+const _colNavBg = Color(0xFFEDE8DC);
 
-final _sightPresetsProvider =
-    FutureProvider.autoDispose<List<SightPreset>>((ref) {
+final _sightPresetsProvider = FutureProvider.autoDispose<List<SightPreset>>((
+  ref,
+) {
   final faceId = ref.watch(sessionProvider.select((s) => s.faceId));
   return ref.watch(sightPresetRepositoryProvider).presetsForFace(faceId);
 });
@@ -32,8 +33,10 @@ class OptionsScreen extends ConsumerWidget {
       backgroundColor: _colBg,
       appBar: AppBar(
         backgroundColor: _colNavBg,
-        title: const Text('Options',
-            style: TextStyle(color: _colText, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Options',
+          style: TextStyle(color: _colText, fontWeight: FontWeight.bold),
+        ),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -44,12 +47,15 @@ class OptionsScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           // ── Shoot length ─────────────────────────────────────────────────
-          const Text('DEFAULT SHOOT LENGTH',
-              style: TextStyle(
-                  color: _colText2,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1)),
+          const Text(
+            'DEFAULT SHOOT LENGTH',
+            style: TextStyle(
+              color: _colText2,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
           const SizedBox(height: 8),
           SegmentedButton<int>(
             segments: const [
@@ -80,26 +86,32 @@ class OptionsScreen extends ConsumerWidget {
           const SizedBox(height: 8),
 
           // ── Display toggles ──────────────────────────────────────────────
-          const Text('DISPLAY',
-              style: TextStyle(
-                  color: _colText2,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1)),
+          const Text(
+            'DISPLAY',
+            style: TextStyle(
+              color: _colText2,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
           const SizedBox(height: 4),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Show dial-to suggestion',
-                style: TextStyle(color: _colText, fontSize: 14)),
+            title: const Text(
+              'Show dial-to suggestion',
+              style: TextStyle(color: _colText, fontSize: 14),
+            ),
             value: options.showRec,
             activeThumbColor: _colAccent,
-            onChanged: (v) =>
-                ref.read(optionsProvider.notifier).setShowRec(v),
+            onChanged: (v) => ref.read(optionsProvider.notifier).setShowRec(v),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Show wind & elevation graphs',
-                style: TextStyle(color: _colText, fontSize: 14)),
+            title: const Text(
+              'Show wind & elevation graphs',
+              style: TextStyle(color: _colText, fontSize: 14),
+            ),
             value: options.showGraphs,
             activeThumbColor: _colAccent,
             onChanged: (v) =>
@@ -113,15 +125,20 @@ class OptionsScreen extends ConsumerWidget {
           // ── Sight presets ────────────────────────────────────────────────
           Row(
             children: [
-              const Text('SIGHT PRESETS',
-                  style: TextStyle(
-                      color: _colText2,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1)),
+              const Text(
+                'SIGHT PRESETS',
+                style: TextStyle(
+                  color: _colText2,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                ),
+              ),
               const SizedBox(width: 8),
-              Text('(${session.face.label})',
-                  style: const TextStyle(color: _colText2, fontSize: 11)),
+              Text(
+                '(${session.face.label})',
+                style: const TextStyle(color: _colText2, fontSize: 11),
+              ),
               const Spacer(),
               TextButton.icon(
                 onPressed: () => _savePreset(context, ref, session),
@@ -138,8 +155,10 @@ class OptionsScreen extends ConsumerWidget {
             error: (e, _) => Text('Error: $e'),
             data: (presets) {
               if (presets.isEmpty) {
-                return const Text('No presets saved for this face yet.',
-                    style: TextStyle(color: _colText2, fontSize: 13));
+                return const Text(
+                  'No presets saved for this face yet.',
+                  style: TextStyle(color: _colText2, fontSize: 13),
+                );
               }
               return Column(
                 children: [
@@ -159,11 +178,18 @@ class OptionsScreen extends ConsumerWidget {
                             Text(
                               'W ${_fmt(preset.windMoa)}  E ${_fmt(preset.elevMoa)}',
                               style: const TextStyle(
-                                  color: _colText2, fontSize: 11)),
+                                color: _colText2,
+                                fontSize: 11,
+                              ),
+                            ),
                           if (preset.aperture.isNotEmpty)
-                            Text('Aperture: ${preset.aperture}',
-                                style: const TextStyle(
-                                    color: _colText2, fontSize: 11)),
+                            Text(
+                              'Aperture: ${preset.aperture}',
+                              style: const TextStyle(
+                                color: _colText2,
+                                fontSize: 11,
+                              ),
+                            ),
                         ],
                       ),
                       trailing: Row(
@@ -171,12 +197,17 @@ class OptionsScreen extends ConsumerWidget {
                         children: [
                           TextButton(
                             onPressed: () => _applyPreset(ref, preset),
-                            child: const Text('Apply',
-                                style: TextStyle(color: _colAccent)),
+                            child: const Text(
+                              'Apply',
+                              style: TextStyle(color: _colAccent),
+                            ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.delete_outline,
-                                size: 18, color: Color(0xFFA32D2D)),
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              size: 18,
+                              color: Color(0xFFA32D2D),
+                            ),
                             onPressed: () => _deletePreset(ref, preset.id),
                           ),
                         ],
@@ -203,8 +234,11 @@ class OptionsScreen extends ConsumerWidget {
   }
 
   Future<void> _savePreset(
-      BuildContext context, WidgetRef ref, ShootSessionState session) async {
-    final labelCtrl    = TextEditingController();
+    BuildContext context,
+    WidgetRef ref,
+    ShootSessionState session,
+  ) async {
+    final labelCtrl = TextEditingController();
     final apertureCtrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -221,23 +255,28 @@ class OptionsScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             TextField(
               controller: apertureCtrl,
-              decoration:
-                  const InputDecoration(hintText: 'Aperture (optional)'),
+              decoration: const InputDecoration(
+                hintText: 'Aperture (optional)',
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Save')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
     if (ok == true) {
-      await ref.read(sightPresetRepositoryProvider).savePreset(
+      await ref
+          .read(sightPresetRepositoryProvider)
+          .savePreset(
             faceId: session.faceId,
             windMoa: session.windMoa,
             elevMoa: session.elevMoa,
@@ -250,13 +289,13 @@ class OptionsScreen extends ConsumerWidget {
 
   void _applyPreset(WidgetRef ref, SightPreset preset) {
     final notifier = ref.read(sessionProvider.notifier);
-    final session  = ref.read(sessionProvider);
-    final wDiff  = preset.windMoa - session.windMoa;
+    final session = ref.read(sessionProvider);
+    final wDiff = preset.windMoa - session.windMoa;
     final wSteps = (wDiff / 0.25).round();
     for (var i = 0; i < wSteps.abs(); i++) {
       notifier.adjustWind(wSteps > 0 ? 1 : -1);
     }
-    final eDiff  = preset.elevMoa - session.elevMoa;
+    final eDiff = preset.elevMoa - session.elevMoa;
     final eSteps = (eDiff / 0.25).round();
     for (var i = 0; i < eSteps.abs(); i++) {
       notifier.adjustElev(eSteps > 0 ? 1 : -1);

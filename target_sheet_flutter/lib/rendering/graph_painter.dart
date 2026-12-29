@@ -2,14 +2,15 @@ import 'package:flutter/rendering.dart';
 import 'package:targetsheet_core/targetsheet_core.dart';
 
 // Colour palette from constants.py
-const Color _colAccent   = Color(0xFFBA7517);
-const Color _colRedShot  = Color(0xFFE24B4A);
-const Color _colText2    = Color(0xFF6B7280);
+const Color _colAccent = Color(0xFFBA7517);
+const Color _colRedShot = Color(0xFFE24B4A);
+const Color _colText2 = Color(0xFF6B7280);
 const Color _colGridLine = Color(0xFFE0E0E0);
-const Color _colCentre   = Color(0xFF888888);
-const Color _colBg       = Color(0xFFF7F2E8);
+const Color _colCentre = Color(0xFF888888);
+const Color _colBg = Color(0xFFF7F2E8);
 
-const double _pxPerMoa  = 24.0; // pixels per MOA on the value axis (GRAPH_PX_MOA)
+const double _pxPerMoa =
+    24.0; // pixels per MOA on the value axis (GRAPH_PX_MOA)
 const double _dotRadius = 3.0;
 
 /// Elevation graph: elevation on the vertical axis, shots advancing left→right.
@@ -46,10 +47,15 @@ class ElevGraphPainter extends CustomPainter {
         ..color = isCenter ? _colCentre : _colGridLine
         ..strokeWidth = isCenter ? 1.0 : 0.5;
       canvas.drawLine(Offset(x0, y), Offset(x1, y), linePaint);
-      _drawLabel(canvas, 2, y, '${(center + off).toInt()}',
-          anchor: TextAlign.left,
-          color: isCenter ? _colAccent : _colText2,
-          bold: isCenter);
+      _drawLabel(
+        canvas,
+        2,
+        y,
+        '${(center + off).toInt()}',
+        anchor: TextAlign.left,
+        color: isCenter ? _colAccent : _colText2,
+        bold: isCenter,
+      );
     }
 
     if (series.isEmpty || maxShots < 2) return;
@@ -59,19 +65,27 @@ class ElevGraphPainter extends CustomPainter {
     // Vertical shot-index grid lines
     for (var k = 0; k < maxShots; k++) {
       final x = x0 + k * step;
-      canvas.drawLine(Offset(x, y0), Offset(x, y1),
-          Paint()
-            ..color = const Color(0xFFF0F0F0)
-            ..strokeWidth = 0.4);
-      _drawLabel(canvas, x, size.height - 10, '${k + 1}',
-          anchor: TextAlign.center, rotate: true);
+      canvas.drawLine(
+        Offset(x, y0),
+        Offset(x, y1),
+        Paint()
+          ..color = const Color(0xFFF0F0F0)
+          ..strokeWidth = 0.4,
+      );
+      _drawLabel(
+        canvas,
+        x,
+        size.height - 10,
+        '${k + 1}',
+        anchor: TextAlign.center,
+        rotate: true,
+      );
     }
 
     // Plot line + dots
     final pts = <Offset>[];
     for (var i = 0; i < series.length && i < maxShots; i++) {
-      final y = (cy - (series[i].elev - center) * _pxPerMoa)
-          .clamp(y0, y1);
+      final y = (cy - (series[i].elev - center) * _pxPerMoa).clamp(y0, y1);
       pts.add(Offset(x0 + i * step, y));
     }
     _drawSeries(canvas, pts);
@@ -115,10 +129,15 @@ class WindGraphPainter extends CustomPainter {
         ..color = isCenter ? _colCentre : _colGridLine
         ..strokeWidth = isCenter ? 1.0 : 0.5;
       canvas.drawLine(Offset(x, y0), Offset(x, y1), linePaint);
-      _drawLabel(canvas, x, size.height - 8, '${(center + off).toInt()}',
-          anchor: TextAlign.center,
-          color: isCenter ? _colAccent : _colText2,
-          bold: isCenter);
+      _drawLabel(
+        canvas,
+        x,
+        size.height - 8,
+        '${(center + off).toInt()}',
+        anchor: TextAlign.center,
+        color: isCenter ? _colAccent : _colText2,
+        bold: isCenter,
+      );
     }
 
     if (series.isEmpty || maxShots < 2) return;
@@ -128,19 +147,20 @@ class WindGraphPainter extends CustomPainter {
     // Horizontal shot-index grid lines
     for (var k = 0; k < maxShots; k++) {
       final y = y0 + k * step;
-      canvas.drawLine(Offset(x0, y), Offset(x1, y),
-          Paint()
-            ..color = const Color(0xFFF0F0F0)
-            ..strokeWidth = 0.4);
-      _drawLabel(canvas, 3, y, '${k + 1}',
-          anchor: TextAlign.left);
+      canvas.drawLine(
+        Offset(x0, y),
+        Offset(x1, y),
+        Paint()
+          ..color = const Color(0xFFF0F0F0)
+          ..strokeWidth = 0.4,
+      );
+      _drawLabel(canvas, 3, y, '${k + 1}', anchor: TextAlign.left);
     }
 
     // Plot line + dots
     final pts = <Offset>[];
     for (var i = 0; i < series.length && i < maxShots; i++) {
-      final x = (cx + (series[i].wind - center) * _pxPerMoa)
-          .clamp(x0, x1);
+      final x = (cx + (series[i].wind - center) * _pxPerMoa).clamp(x0, x1);
       pts.append(Offset(x, y0 + i * step));
     }
     _drawSeries(canvas, pts);

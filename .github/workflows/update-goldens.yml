@@ -1,0 +1,31 @@
+# Makes the test images on Linux and attaches them to the run (05 §6). Started by hand only.
+name: update-goldens
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-goldens:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: target_sheet_flutter
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.9
+      - name: Get core dependencies
+        run: dart pub get --enforce-lockfile
+        working-directory: target_sheet_flutter/packages/targetsheet_core
+      - name: Get app dependencies
+        run: flutter pub get --enforce-lockfile
+      - run: flutter test --no-pub --update-goldens
+      - uses: actions/upload-artifact@v6
+        with:
+          name: goldens
+          path: target_sheet_flutter/test/**/goldens/**/*.png
+          if-no-files-found: warn

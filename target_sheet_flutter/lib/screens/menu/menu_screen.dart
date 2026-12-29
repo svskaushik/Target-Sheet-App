@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/scorecard_repository.dart';
 import '../../providers/session_provider.dart';
 
-const _colText   = Color(0xFF111827);
-const _colText2  = Color(0xFF6B7280);
-const _colBg     = Color(0xFFF7F2E8);
+const _colText = Color(0xFF111827);
+const _colText2 = Color(0xFF6B7280);
+const _colBg = Color(0xFFF7F2E8);
 const _colBorder = Color(0xFFE5E7EB);
-const _colNavBg  = Color(0xFFEDE8DC);
+const _colNavBg = Color(0xFFEDE8DC);
 const _colAccent = Color(0xFFBA7517);
 
 /// True when a draft in-progress session exists in the DB.
@@ -39,11 +39,14 @@ class MenuScreen extends ConsumerWidget {
       backgroundColor: _colBg,
       appBar: AppBar(
         backgroundColor: _colNavBg,
-        title: const Text('TargetSheet',
-            style: TextStyle(
-                color: _colText,
-                fontWeight: FontWeight.bold,
-                fontSize: 20)),
+        title: const Text(
+          'TargetSheet',
+          style: TextStyle(
+            color: _colText,
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
+        ),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -101,7 +104,9 @@ class MenuScreen extends ConsumerWidget {
                   label: 'New String',
                   onTap: onNewString,
                   primary: !hasDraftAsync.maybeWhen(
-                      data: (v) => v, orElse: () => false),
+                    data: (v) => v,
+                    orElse: () => false,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 _MenuButton(
@@ -161,9 +166,13 @@ class _MenuButton extends StatelessWidget {
           ? ElevatedButton.icon(
               onPressed: onTap,
               icon: Icon(icon, size: 20),
-              label: Text(label,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.bold)),
+              label: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _colAccent,
                 foregroundColor: const Color(0xFFFFFFFF),
@@ -172,8 +181,10 @@ class _MenuButton extends StatelessWidget {
           : OutlinedButton.icon(
               onPressed: onTap,
               icon: Icon(icon, size: 20, color: _colText2),
-              label: Text(label,
-                  style: const TextStyle(fontSize: 15, color: _colText)),
+              label: Text(
+                label,
+                style: const TextStyle(fontSize: 15, color: _colText),
+              ),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: _colBorder),
                 backgroundColor: _colBg,

@@ -49,6 +49,8 @@ This set resolved together on Flutter 3.44.3, with one database test passing. **
 Install 3.44.9 as a separate copy (`C:\dev\flutter-3.44.9`), so the owner's own Flutter is not changed.
 ZIP support needs `archive`; F1 picks and pins a version that resolves.
 
+Minimum iOS is **14.0**: `file_picker` 13 needs it.
+
 Remove: `supabase_flutter`, `shared_preferences`, `sqlite3_flutter_libs`. Add nothing else without a decision entry.
 
 **Models often write old APIs. In this repo:** use `Notifier` and `AsyncNotifier`, never `StateNotifier` or `StateProvider`.

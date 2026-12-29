@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:targetsheet_core/core.dart';
@@ -12,6 +13,12 @@ import '../../rendering/target/view_transform.dart';
 
 /// How close to the open shot a finger has to land to drag it.
 const double _grabRadius = 24;
+
+/// How far a finger may wobble on a shot before it counts as dragging it.
+const double _dragSlop = 6;
+
+/// Where iOS starts its swipe back.
+const double _iosEdge = 20;
 
 /// The target and the touch handling on it (04 §5.3). It watches raw pointers,
 /// so that a second finger is seen at once.
@@ -72,6 +79,9 @@ class _TargetPadState extends State<TargetPad> {
   int? _stylus;
   Timer? _afterStylus;
 
+  /// The pointer last put down on the Fit button.
+  int? _onButton;
+
   String? _message;
   Timer? _messageTimer;
 
@@ -128,6 +138,12 @@ class _TargetPadState extends State<TargetPad> {
   }
 
   void _begin(PointerDownEvent e) {
+    // The button has its own job, and the edge is the system's.
+    if (e.pointer == _onButton) return;
+    if (defaultTargetPlatform == TargetPlatform.iOS &&
+        e.position.dx < _iosEdge) {
+      return;
+    }
     final at = _local(e);
     final open = widget.openShot;
     var grab = Offset.zero;
@@ -157,7 +173,9 @@ class _TargetPadState extends State<TargetPad> {
   void _move(PointerMoveEvent e) {
     final at = _local(e);
     if (e.pointer == _active) {
-      if (!_moved && at == _downAt) return;
+      final dragging = _shotId != null && widget.openShot?.xMm != null;
+      final slop = dragging ? _dragSlop : 0;
+      if (!_moved && (at - _downAt).distance <= slop) return;
       final size = _size;
       final inside = Offset(
         at.dx.clamp(0, size.width),
@@ -246,19 +264,20 @@ class _TargetPadState extends State<TargetPad> {
         final point = _point;
         final left =
             point != null && transform.toCanvas(point).dx > size.width / 2;
-        return Stack(
-          key: _box,
-          fit: StackFit.expand,
-          children: [
-            Semantics(
-              label: 'Target',
-              child: Listener(
-                key: const ValueKey('target'),
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: _down,
-                onPointerMove: _move,
-                onPointerUp: (e) => _up(e, lifted: true),
-                onPointerCancel: (e) => _up(e, lifted: false),
+        // Over the whole stack, so that a second finger is seen anywhere.
+        return Listener(
+          key: const ValueKey('target'),
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: _down,
+          onPointerMove: _move,
+          onPointerUp: (e) => _up(e, lifted: true),
+          onPointerCancel: (e) => _up(e, lifted: false),
+          child: Stack(
+            key: _box,
+            fit: StackFit.expand,
+            children: [
+              Semantics(
+                label: 'Target',
                 child: TargetView(
                   face: widget.face,
                   series: _preview,
@@ -267,32 +286,38 @@ class _TargetPadState extends State<TargetPad> {
                   crosshair: point,
                 ),
               ),
-            ),
-            if (point != null)
+              if (point != null)
+                Positioned(
+                  top: 0,
+                  left: left ? 0 : null,
+                  right: left ? null : 0,
+                  child: IgnorePointer(child: _magnifier(point, transform)),
+                ),
               Positioned(
-                top: 0,
-                left: left ? 0 : null,
-                right: left ? null : 0,
-                child: IgnorePointer(child: _magnifier(point, transform)),
+                right: 0,
+                bottom: 0,
+                // Heard before the listener over the stack.
+                child: Listener(
+                  onPointerDown: (e) => _onButton = e.pointer,
+                  child: IconButton.filledTonal(
+                    tooltip: 'Fit target',
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () => setState(widget.view.reset),
+                    icon: const Icon(Icons.fit_screen),
+                  ),
+                ),
               ),
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: IconButton.filledTonal(
-                tooltip: 'Fit target',
-                style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () => setState(widget.view.reset),
-                icon: const Icon(Icons.fit_screen),
-              ),
-            ),
-            if (_message case final message?)
-              Positioned(
-                left: 8,
-                right: 56,
-                bottom: 8,
-                child: IgnorePointer(child: _bubble(message)),
-              ),
-          ],
+              if (_message case final message?)
+                Positioned(
+                  left: 8,
+                  right: 56,
+                  bottom: 8,
+                  child: IgnorePointer(child: _bubble(message)),
+                ),
+            ],
+          ),
         );
       },
     );

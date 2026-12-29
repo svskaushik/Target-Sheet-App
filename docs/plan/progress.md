@@ -21,7 +21,7 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 | M1-3 | C5 | wave/M1-3 | 35 of 35 faces match the rulebooks; 301 core tests |
 | M2-1 | L1, L2, L3 | wave/M2-1 | L1 reviewed, two defects fixed; images made on Linux CI and checked |
 | M2-2 | L4, L5 | wave/M2-2 | L4 reviewed, no defects; 160 app tests |
-| M2-3 | L6 | wave/M2-3 | 235 app tests; review running |
+| M2-3 | L6 | wave/M2-3 | reviewed; 5 defects fixed; 305 core tests |
 
 ## Spec gaps filled
 - 05 §2: minimum iOS 14.0 (`file_picker` requires it; CI iOS build failed at 13.0).
@@ -30,6 +30,7 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 - 05 §3: added `withCall` for the call rules in 02 §5.
 - C1: the spec gives `validFrom` only for NRA UK; ICFRA and DCRA use 2024-01-01 as a placeholder. Face labels are `<body> <distance>`.
 - 03 §4: restoring a deleted in-progress series while another is open makes it `finished`. **Tell the owner at the M2 stop.**
+- 05 §3: added `stepByClicks` and `nudged` so widgets do no sight arithmetic.
 
 ## Open problems
 - B3: show "Average corrected" for finished series (02 §6.1; the plot screen does not).

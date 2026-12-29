@@ -163,7 +163,10 @@ void main() {
       final shotAt = plot.open.shotAt;
       await plot.more('Series details');
 
+      final before = shotAt.toLocal();
+      final day = before.day == 15 ? 16 : 15;
       await plot.tap(find.byKey(const ValueKey('date')));
+      await plot.tapText('$day');
       await plot.tapText('OK');
       await plot.tapText('OK');
       await enter(tester, 'Title', 'Queen\'s');
@@ -192,10 +195,10 @@ void main() {
       expect(s.targetSystem, TargetSystem.electronic);
       expect(s.countingShots, 15);
       expect(s.convertibleSighters, 1);
-      // The picker keeps the minute.
+      // The day chosen, at the same time of day.
       expect(
-        s.shotAt.difference(shotAt).abs(),
-        lessThan(const Duration(minutes: 1)),
+        s.shotAt.toLocal(),
+        DateTime(before.year, before.month, day, before.hour, before.minute),
       );
       expect(s.shotAt.isUtc, isTrue);
     });

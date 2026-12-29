@@ -1,36 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'screens/menu/menu_screen.dart';
-import 'screens/options/options_screen.dart';
-import 'screens/scorecard_list/scorecard_list_screen.dart';
-import 'screens/select/select_screen.dart';
-import 'screens/shoot/shoot_screen.dart';
+import 'features/onboarding/first_run_screen.dart';
+import 'features/plot/plot_screen.dart';
+import 'features/shoot/shoot_providers.dart';
+import 'features/shoot/shoot_screen.dart';
 
-final appRouter = GoRouter(
-  initialLocation: '/',
-  routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => MenuScreen(
-        onNewString: () => context.push('/select'),
-        onScorecards: () => context.push('/scorecards'),
-        onOptions: () => context.push('/options'),
-        onShoot: () => context.push('/shoot'),
-      ),
-    ),
-    GoRoute(
-      path: '/select',
-      builder: (context, state) =>
-          SelectScreen(onSelected: (_) => context.push('/shoot')),
-    ),
-    GoRoute(path: '/shoot', builder: (context, state) => const ShootScreen()),
-    GoRoute(
-      path: '/scorecards',
-      builder: (context, state) => const ScorecardListScreen(),
-    ),
-    GoRoute(
-      path: '/options',
-      builder: (context, state) => const OptionsScreen(),
-    ),
-  ],
-);
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const _Home()),
+      GoRoute(path: '/plot', builder: (context, state) => const PlotScreen()),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+/// The first run until the rules notice has been accepted, then Shoot.
+class _Home extends ConsumerWidget {
+  const _Home();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(shootSettingsProvider);
+    final seen = settings.value?.rulesNoticeSeen;
+    if (seen == null) {
+      return Scaffold(
+        body: Center(
+          child: settings.hasError
+              ? const Text('Your data could not be opened.')
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
+    return seen
+        ? ShootScreen(onPlot: () => context.push('/plot'))
+        : const FirstRunScreen();
+  }
+}

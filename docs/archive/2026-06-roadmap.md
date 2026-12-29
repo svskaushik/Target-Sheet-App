@@ -1,3 +1,7 @@
+> **ARCHIVED, 2026-12-29. Do not build from this file.** Replaced by [docs/](../README.md).
+> Its ring dimensions, "Python source wins" rule, dial-to formula and phase order are known to be wrong
+> or out of date. See [docs/spec/01-current-state.md](../spec/01-current-state.md).
+
 TargetSheet — Complete Product Roadmap & Implementation Plan
 A top-to-bottom plan to take TargetSheet from a single-user Python proof-of-concept to a multi-user, offline-first fullbore target-rifle platform with digital scorecards, register-keeping, squadding, and results — purpose-built for Bisley-style fullbore.
 

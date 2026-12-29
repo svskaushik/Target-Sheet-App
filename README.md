@@ -4,18 +4,12 @@
 
 ---
 
-## Migration status
+## Status
 
-The original Python/Tkinter proof-of-concept has been fully ported to Flutter.
-The Flutter app is now the primary development target.
+**A new product spec and build plan are in [docs/](docs/README.md). Read that first.** The code has not been changed to match it yet.
 
-| Phase | Status | Notes |
-|---|---|---|
-| Phase 1 — Local-first core (Flutter port) | **Complete** | Full feature parity with Tkinter + extras |
-| Phase 2A — Decimal scoring (ISSF 10 m) | **Complete** | Air rifle face, inner-10 decimal algorithm |
-| Phase 2B — Supabase auth + account sync | **Complete** | Auth screens, offline mode, Settings sign-in |
-| Phase 2C — PowerSync offline sync | Pending | Local DB is sync-ready; PowerSync not yet wired |
-| Phase 3+ — Shared scorecard / register-keeping | Planned | See ROADMAP.md |
+The Flutter port described below runs, but has known faults, including **wrong ring sizes on every NRA face**.
+See [docs/spec/01-current-state.md](docs/spec/01-current-state.md) before relying on any score.
 
 ---
 
@@ -106,7 +100,7 @@ dart test                                  # 109 unit tests
 
 ## Python reference app (`TargetSheet/`)
 
-The original Tkinter proof-of-concept. **Do not modify.** It remains in the repository as the authoritative reference for ring geometry constants, scoring edge cases, and algorithm behaviour. The CLAUDE.md invariant applies: _the Python source wins over ROADMAP §15 and this file for any constant or algorithm_.
+The original Tkinter proof-of-concept. **Do not modify.** Kept for history. It is not an authority for ring sizes or formulas.
 
 ### Running
 
@@ -123,8 +117,7 @@ Requires Python 3.8+ with Tkinter (included in the standard library on Windows a
 | File | Purpose |
 |---|---|
 | `CLAUDE.md` | Coding principles and conventions for all agents and contributors |
-| `ROADMAP.md` | Full product vision and phase map (Phases 1–6 + Coaching) |
-| `PLAN.md` | Phase 1 source inventory, ring constants, algorithm details, increment ladder |
+| `docs/README.md` | Index to the spec, build plan, decisions and research |
 
 ---
 

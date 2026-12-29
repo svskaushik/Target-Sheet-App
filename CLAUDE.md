@@ -21,10 +21,6 @@ Minimum code that solves the problem. Nothing speculative.
 - No error handling for impossible states.
 - If you write 200 lines and it could be 50, rewrite it.
 
-Exception: the required scaffolding explicitly called out in the ROADMAP §6 (UUIDs,
-format_version, data-driven TargetFace, decimal-mode enum seams) is Phase 1 work,
-not speculation.
-
 ### 3. Surgical Changes
 Touch only what you must. Clean up only your own mess.
 - Don't "improve" adjacent code, comments, or formatting.
@@ -45,15 +41,14 @@ Define success criteria. Loop until verified.
 ### Repository layout
 ```
 Target-Sheet-App/
-├─ TargetSheet/              # Python/Tkinter source — reference only, do not modify
+├─ docs/                     # Spec, plan, research. Start at docs/README.md
+├─ TargetSheet/              # Python/Tkinter source — historical reference, do not modify
 ├─ target_sheet_flutter/     # Flutter monorepo root
 │  ├─ packages/
 │  │  └─ targetsheet_core/   # Pure Dart — NO Flutter import, NO I/O
 │  ├─ lib/                   # Flutter app (rendering, screens, state, data)
 │  ├─ test/                  # App widget + golden tests
 │  └─ pubspec.yaml
-├─ ROADMAP.md                # Authoritative product plan
-├─ PLAN.md                   # Source inventory + §8 resolutions (this build)
 └─ CLAUDE.md                 # This file
 ```
 
@@ -68,27 +63,28 @@ Everything that is pure logic — geometry, scoring, sighter/conversion, dial-to
 in `packages/targetsheet_core/` with no Flutter or I/O imports.
 The app package (`lib/`) owns rendering, interaction, state (Riverpod), screens, and data (drift).
 
-### Sync-ready persistence (invariant from day one)
-Every persisted row carries: `id` (UUID v4), `createdAt`, `updatedAt`, `formatVersion`.
-Local store is drift/SQLite — the same engine PowerSync will use for Phase 2 offline sync.
+### Persistence (invariant)
+Every persisted entity carries `id` (UUID v4), `createdAt`, `updatedAt` and `deletedAt`, in UTC. One row per shot.
+Local store is drift/SQLite in a new file; never open the old `targetsheet.db`. See `docs/spec/03-data-model.md`.
 
 ### TargetFace is data, not code (invariant)
-Ring geometry is a `TargetFace` value object seeded from `packages/targetsheet_core/lib/disciplines/`.
+Ring geometry is a `TargetFace` value object with a dated edition, seeded from the tables in
+`docs/spec/02-domain-rules.md`. Published editions are never edited; saved scores are never silently recomputed.
 No hard-coded ring values in painters or scoring logic.
 
-### Phase 1 scope guard
-Do **not** add: backend, Supabase, PowerSync, auth, sharing, tournaments, squadding, air rifle /
-decimal scoring, F-Class, register-keeping. If you find yourself wanting a dep for any of these,
-you have left Phase 1 — stop and flag it.
+### Scope guard
+Build only what `docs/plan/build-plan.md` lists for the current milestone. v1.0 has no backend, accounts, sync,
+network code, air rifle, tournaments, squadding or register-keeping. If a task seems to need one, stop and flag it.
 
 ### Toolchain
-- Flutter stable 3.44.3 / Dart 3.12.2
-- State: flutter_riverpod ^2.x (ProviderScope at root)
-- Routing: go_router
-- Models: freezed + json_serializable (added in Increment 3+)
-- DB: drift (added in Increment 12)
-- Lints: flutter_lints / lints; warnings treated as errors in CI
+Pinned versions are in `docs/spec/05-architecture.md` §2. Do not change versions or add packages outside a task that says so.
+Get dependencies in `packages/targetsheet_core` before analysing the app.
 
 ### Source of truth for behaviour
-`/TargetSheet/` Python source wins over ROADMAP §15 and this file for any constant or algorithm.
-Document any discrepancy in PLAN.md §3 before coding the Flutter version.
+Order: the governing body's current rulebook, `docs/spec/02-domain-rules.md`, the rest of `docs/spec/`, `docs/plan/`.
+The Python app is **not** an authority: its NRA ring sizes and its dial-to formula are wrong.
+If the documents conflict, stop and report it.
+
+### Git
+Push only to `svskaushik/Target-Sheet-App` (`origin`). `424junheelee/Target-Sheet-App` is `upstream`: read only, never push or open pull requests there.
+Never commit `current-app/` or `current-app.zip`. Do not use `git add -A`.

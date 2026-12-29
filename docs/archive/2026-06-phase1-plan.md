@@ -1,3 +1,7 @@
+> **ARCHIVED, 2026-12-29. Do not build from this file.** Replaced by [docs/](../README.md).
+> Its ring dimensions, "Python source wins" rule, dial-to formula and phase order are known to be wrong
+> or out of date. See [docs/spec/01-current-state.md](../spec/01-current-state.md).
+
 # TargetSheet Phase 1 — Implementation Plan
 
 Source inventory and open-question resolutions compiled from reading the Python source

@@ -14,7 +14,8 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 | Wave | Cards | PR | Checks |
 |---|---|---|---|
 | M0-1 | F1 | [#1](https://github.com/svskaushik/Target-Sheet-App/pull/1) merged | core analyze clean, 93 tests; app analyze clean, 1 test; debug APK builds; agent checked airplane mode on Pixel_9 |
-| M0-2 | F2 | wave/M0-2 | core 93 tests, app 1 test, analyze and format clean; guards shown to fail locally |
+| M0-2 | F2 | [#2](https://github.com/svskaushik/Target-Sheet-App/pull/2) merged | core 93 tests, app 1 test, analyze and format clean; guards shown to fail locally |
+| M0-3 | F3 | wave/M0-3 | all tests, analyze, format, debug APK; release manifest has no INTERNET; opens on Pixel_9 in airplane mode |
 
 ## Spec gaps filled
 - 05 §2: minimum iOS 14.0 (`file_picker` requires it; CI iOS build failed at 13.0).
@@ -22,8 +23,10 @@ Resume with `docs/plan/kickoff-prompt.md`. Workspace `C:\dev\targetsheet`.
 ## Open problems
 - `flutter doctor` reports unaccepted Android licences (harmless unless a build fails).
 - X1 (M4): core `backup/` may need `csv`/`uuid` in the core pubspec (orchestrator edit).
-- F3: release-signing check must fail only on release signing tasks, or the guards job and debug builds break.
+- Release builds need an untracked `android/key.properties` (storeFile, storePassword, keyAlias, keyPassword); S1.
+- A `--no-pub` release build right after a debug build fails on a stale plugin registrant; omit `--no-pub`.
+- Builds rewrite generated linux/macos/windows plugin files (line endings); restore them, don't commit.
 - `package_info_plus` still applies the Kotlin Gradle Plugin (future Flutter will reject it).
 
 ## Next step
-M0 wave 3: F3.
+M0 gate passed (all three items). M1 wave 1: C0.

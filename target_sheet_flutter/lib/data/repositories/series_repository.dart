@@ -18,6 +18,8 @@ abstract interface class SeriesRepository {
   /// soft-deleted; listed ones have deletedAt cleared.
   Future<void> saveSeries(Series s);
   Future<void> deleteSeries(String id);
+
+  /// A series in progress comes back finished if another is already open.
   Future<void> restoreSeries(String id);
 }
 
@@ -155,6 +157,16 @@ class DriftSeriesRepository implements SeriesRepository {
     final row = await _series.filter((f) => f.id(id)).getSingleOrNull();
     final stamp = row?.deletedAt;
     if (stamp == null) return;
+    // Only one series may be in progress (03 section 4).
+    final finish =
+        row!.status == SeriesStatus.inProgress &&
+        (await (_db.select(_db.seriesTable)..where(
+                  (t) =>
+                      t.deletedAt.isNull() &
+                      t.status.equalsValue(SeriesStatus.inProgress),
+                ))
+                .get())
+            .isNotEmpty;
     final now = toMillis(_now());
     await (_db.update(
       _db.shots,
@@ -162,7 +174,13 @@ class DriftSeriesRepository implements SeriesRepository {
       ShotsCompanion(deletedAt: const Value(null), updatedAt: Value(now)),
     );
     await (_db.update(_db.seriesTable)..where((t) => t.id.equals(id))).write(
-      SeriesTableCompanion(deletedAt: const Value(null), updatedAt: Value(now)),
+      SeriesTableCompanion(
+        deletedAt: const Value(null),
+        updatedAt: Value(now),
+        status: finish
+            ? const Value(SeriesStatus.finished)
+            : const Value.absent(),
+      ),
     );
   });
 }

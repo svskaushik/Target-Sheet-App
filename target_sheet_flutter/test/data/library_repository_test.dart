@@ -176,6 +176,30 @@ void contract(Setup Function(TestClock clock) create) {
     expect((await current('a1'))!.record.id, 'new');
   });
 
+  test('sight records shot at the same time: created last wins', () async {
+    await s.rifles.save(rifle('r1'));
+    // Added oldest first, then the older one is deleted and restored, which
+    // gives it the later updatedAt.
+    await s.sights.add(sightRecord('first'));
+    await s.sights.add(
+      sightRecord(
+        'second',
+      ).copyWith(createdAt: t0.add(const Duration(minutes: 1))),
+    );
+    clock.advance();
+    await s.sights.delete('first');
+    await s.sights.restore('first');
+    final got = await s.sights.current(
+      rifleId: 'r1',
+      distance: const Distance(600, DistanceUnit.yd),
+    );
+    expect(got!.record.id, 'second');
+    expect(
+      [for (final r in await s.sights.watchForRifle('r1').first) r.id],
+      ['second', 'first'],
+    );
+  });
+
   test('sight records keep every field', () async {
     await s.rifles.save(rifle('r1'));
     final record = sightRecord(

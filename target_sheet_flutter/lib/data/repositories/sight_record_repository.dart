@@ -4,7 +4,7 @@ import 'package:targetsheet_core/core.dart';
 import '../db/database.dart';
 
 abstract interface class SightRecordRepository {
-  /// Newest recordedAt first.
+  /// Newest recordedAt first, then newest createdAt.
   Stream<List<SightRecord>> watchForRifle(String rifleId);
 
   /// 02 section 9: the newest exact match, else the newest for the same rifle
@@ -46,7 +46,7 @@ class DriftSightRecordRepository implements SightRecordRepository {
     ..where((t) => t.rifleId.equals(rifleId) & t.deletedAt.isNull())
     ..orderBy([
       (t) => OrderingTerm.desc(t.recordedAt),
-      (t) => OrderingTerm.desc(t.updatedAt),
+      (t) => OrderingTerm.desc(t.createdAt),
     ]);
 
   @override

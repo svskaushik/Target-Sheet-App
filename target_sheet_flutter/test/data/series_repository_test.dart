@@ -182,6 +182,34 @@ void contract(Setup Function(TestClock clock) create) {
     expect(await repo.watchDeleted().first, isEmpty);
   });
 
+  test('restoring a second series in progress finishes it', () async {
+    final a = series(
+      's1',
+      status: SeriesStatus.inProgress,
+      shots: [shot('a', 0), shot('b', 1)],
+    );
+    await repo.saveSeries(a);
+    await repo.deleteSeries('s1');
+    await repo.saveSeries(series('s2', status: SeriesStatus.inProgress));
+    clock.advance();
+    await repo.restoreSeries('s1');
+
+    final back = (await repo.byId('s1'))!;
+    expect(back.status, SeriesStatus.finished);
+    expect([for (final x in back.shots) x.id], ['a', 'b']);
+    expect((await repo.watchInProgress().first)!.id, 's2');
+  });
+
+  test('restoring the only series in progress leaves it so', () async {
+    await repo.saveSeries(series('s1', status: SeriesStatus.inProgress));
+    await repo.deleteSeries('s1');
+    await repo.saveSeries(series('done'));
+    await repo.saveSeries(series('gone', status: SeriesStatus.inProgress));
+    await repo.deleteSeries('gone');
+    await repo.restoreSeries('s1');
+    expect((await repo.watchInProgress().first)!.id, 's1');
+  });
+
   test('two live shots cannot share a seq', () async {
     await expectLater(
       repo.saveSeries(series('s1', shots: [shot('a', 0), shot('b', 0)])),

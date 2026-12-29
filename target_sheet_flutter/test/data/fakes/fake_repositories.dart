@@ -126,9 +126,15 @@ class FakeSeriesRepository implements SeriesRepository {
   Future<void> restoreSeries(String id) async {
     final s = _rows[id];
     if (s == null || s.deletedAt == null) return;
+    final finish =
+        s.status == SeriesStatus.inProgress &&
+        _rows.values.any(
+          (x) => x.deletedAt == null && x.status == SeriesStatus.inProgress,
+        );
     final now = _now();
     _put(
       s.copyWith(
+        status: finish ? SeriesStatus.finished : null,
         deletedAt: () => null,
         updatedAt: now,
         shots: [
@@ -238,7 +244,10 @@ class FakeSightRecordRepository implements SightRecordRepository {
       _rows.values
           .where((r) => r.deletedAt == null && r.rifleId == rifleId)
           .toList()
-        ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+        ..sort((a, b) {
+          final shot = b.recordedAt.compareTo(a.recordedAt);
+          return shot != 0 ? shot : b.createdAt.compareTo(a.createdAt);
+        });
 
   @override
   Stream<List<SightRecord>> watchForRifle(String rifleId) =>

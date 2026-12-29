@@ -86,7 +86,7 @@ class _PlotControlsState extends ConsumerState<PlotControls> {
     final now = wind
         ? (shot == null ? s.currentWindMoa : shot.windMoa)
         : (shot == null ? s.currentElevMoa : shot.elevMoa);
-    final next = (now ?? 0) + direction / s.clicksPerMoa;
+    final next = stepByClicks(now, direction, s.clicksPerMoa);
     wind ? _setSight(wind: () => next) : _setSight(elev: () => next);
   }
 

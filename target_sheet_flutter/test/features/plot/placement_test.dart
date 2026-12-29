@@ -230,6 +230,62 @@ void main() {
     expect(plot.open.shots.first, moved);
   });
 
+  testWidgets('a wobbly tap on the open shot does not move it', (tester) async {
+    await open(tester);
+    await plot.tapAt(ModelPoint.zero);
+    await plot.openShot(0);
+    final shot = plot.last;
+    final finger = await tester.startGesture(plot.at(ModelPoint.zero));
+    await finger.moveBy(const Offset(2, 0));
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(plot.last, shot);
+  });
+
+  testWidgets(
+    'an iOS back swipe from the left edge changes nothing',
+    (tester) async {
+      await open(tester);
+      final y = tester.getCenter(find.byKey(target)).dy;
+      await tester.dragFrom(Offset(10, y), const Offset(100, 0));
+      await plot.settle();
+      expect(plot.openOrNull?.shots, isEmpty);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('the left edge takes shots elsewhere than iOS', (tester) async {
+    await open(tester);
+    final y = tester.getCenter(find.byKey(target)).dy;
+    await tester.tapAt(Offset(10, y));
+    await plot.settle();
+    expect(plot.open.shots, hasLength(1));
+  });
+
+  testWidgets('a second finger on the Fit button cancels the placement', (
+    tester,
+  ) async {
+    await open(tester);
+    final one = await tester.startGesture(plot.at(ModelPoint.zero));
+    final two = await tester.startGesture(
+      tester.getCenter(find.byTooltip('Fit target')),
+    );
+    await one.up();
+    await two.up();
+    await plot.settle();
+    expect(plot.open.shots, isEmpty);
+
+    // And the other way round.
+    final button = await tester.startGesture(
+      tester.getCenter(find.byTooltip('Fit target')),
+    );
+    final finger = await tester.startGesture(plot.at(ModelPoint.zero));
+    await finger.up();
+    await button.up();
+    await plot.settle();
+    expect(plot.open.shots, isEmpty);
+  });
+
   testWidgets('a touch away from the open shot says how to carry on', (
     tester,
   ) async {

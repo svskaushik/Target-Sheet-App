@@ -27,7 +27,21 @@ void main() {
     for (final scale in [1.0, 2.0]) {
       testWidgets('${size.width.toInt()} wide at ${scale}x', (tester) async {
         final plot = await open(tester, size: size, textScale: scale);
+        plot.session.setSight(wind: -12.5, elev: 11.25);
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        // Long values leave the buttons their size.
+        for (final label in ['Elev', 'Wind']) {
+          for (final icon in [Icons.remove, Icons.add]) {
+            final button = find.descendant(
+              of: plot.stepper(label),
+              matching: find.widgetWithIcon(IconButton, icon),
+            );
+            expect(tester.getSize(button).width, greaterThanOrEqualTo(56));
+            expect(tester.getSize(button).height, greaterThanOrEqualTo(56));
+            expect(tester.getRect(button).right, lessThanOrEqualTo(size.width));
+          }
+        }
         final box = tester.getRect(find.byKey(target));
         expect(box.width, box.height);
         expect(box.width, greaterThanOrEqualTo(280));

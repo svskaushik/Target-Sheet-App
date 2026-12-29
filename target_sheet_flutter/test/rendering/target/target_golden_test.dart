@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/widgets.dart';
 import 'package:target_sheet/rendering/target/target_style.dart';
@@ -9,6 +11,10 @@ import 'package:targetsheet_core/core.dart';
 import 'fixtures.dart';
 
 const _size = Size(390, 390);
+
+/// The images are made on Linux CI and compared there only, as other platforms
+/// render edges differently (docs/spec/05-architecture.md section 6).
+final _skip = !Platform.isLinux;
 
 GoldenTestScenario _scenario(String name, Widget child) =>
     GoldenTestScenario(name: name, child: child);
@@ -45,18 +51,21 @@ void main() {
   goldenTest(
     'each body',
     fileName: 'target_bodies',
+    skip: _skip,
     builder: () => GoldenTestGroup(columns: 3, children: _bodies(600)),
   );
 
   goldenTest(
     'long range, where the 2 ring runs off the frame',
     fileName: 'target_long_range',
+    skip: _skip,
     builder: () => GoldenTestGroup(columns: 3, children: _bodies(1000)),
   );
 
   goldenTest(
     'crowded group, fit, zoomed and sunlight',
     fileName: 'target_crowded',
+    skip: _skip,
     builder: () {
       final target = face('icfra-tr-600y@2024');
       final s = twoAndTen(target, spread: 0.5);
@@ -84,6 +93,7 @@ void main() {
   goldenTest(
     'magnifier and thumbnail',
     fileName: 'target_magnifier_thumbnail',
+    skip: _skip,
     builder: () {
       final target = face('icfra-tr-600y@2024');
       final s = twoAndTen(target, spread: 0.5);

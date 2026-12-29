@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:target_sheet/rendering/graphs/shot_graph.dart';
+import 'package:target_sheet/rendering/target/view_transform.dart';
+import 'package:targetsheet_core/core.dart';
+
+import '../target/fixtures.dart';
+
+void main() {
+  testWidgets('both graphs paint at 320 px wide and 200% text', (tester) async {
+    final f = face('icfra-tr-600y@2024');
+    final base = twoAndTen(f);
+    final s = base.copyWith(
+      shots: [
+        for (final shot in base.shots)
+          shot.copyWith(windMoa: () => -1, elevMoa: () => 12),
+      ],
+    );
+    for (final shown in [s, series(f, const [])]) {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: Column(
+                children: [
+                  for (final axis in GraphAxis.values)
+                    SizedBox(
+                      width: 320,
+                      height: 200,
+                      child: ShotGraph(
+                        series: shown,
+                        axis: axis,
+                        transform: ViewTransform.fit(const Size(320, 200), f),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    }
+    expect(find.byType(ShotGraph), findsNWidgets(2));
+  });
+}

@@ -1,4 +1,4 @@
-package com.example.target_sheet
+package io.github.svskaushik.targetsheet
 
 import io.flutter.embedding.android.FlutterActivity
 

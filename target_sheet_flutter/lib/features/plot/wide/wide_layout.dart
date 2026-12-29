@@ -18,6 +18,7 @@ class WideLayout extends StatelessWidget {
     required this.windGraph,
     required this.shotStrip,
     required this.controls,
+    required this.shotTable,
     required this.showGraphs,
     required this.leftHanded,
   });
@@ -31,6 +32,10 @@ class WideLayout extends StatelessWidget {
 
   final Widget shotStrip, controls;
 
+  /// Every shot, under the controls on a large screen. Null when [controls]
+  /// already has it.
+  final Widget? shotTable;
+
   /// The Graphs button. Only a phone needs it: larger screens always have both.
   final bool showGraphs;
   final bool leftHanded;
@@ -39,11 +44,14 @@ class WideLayout extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       // The screen's height, so that the keyboard does not change the layout.
-      return MediaQuery.sizeOf(context).height < 480
+      return isPhone(MediaQuery.sizeOf(context))
           ? _phone(constraints.biggest)
           : _large(context, constraints.biggest);
     },
   );
+
+  /// A phone in landscape, which shows the graphs only when asked.
+  static bool isPhone(Size screen) => screen.height < 480;
 
   Widget _phone(Size size) {
     final side = math.min(size.width / 2, size.height);
@@ -118,7 +126,16 @@ class WideLayout extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 padding: _controlsPadding,
-                child: controls,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    controls,
+                    if (shotTable case final table?) ...[
+                      const Divider(),
+                      table,
+                    ],
+                  ],
+                ),
               ),
             ),
           ],

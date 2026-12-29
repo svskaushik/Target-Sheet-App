@@ -25,6 +25,7 @@ import 'plot_providers.dart';
 import 'quick_table/quick_table.dart';
 import 'series_details.dart';
 import 'shot_strip.dart';
+import 'shot_table.dart';
 import 'target_pad.dart';
 import 'wide/wide_layout.dart';
 
@@ -347,7 +348,16 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
     ],
   );
 
+  /// Landscape and tablets (04 §5.2).
+  static bool _isWide(Size size) =>
+      size.shortestSide >= 600 ||
+      (size.width > size.height &&
+          (size.width >= 600 || WideLayout.isPhone(size)));
+
   Widget _bottomBar() {
+    final size = MediaQuery.sizeOf(context);
+    // Large screens always show both graphs.
+    final graphsButton = !_isWide(size) || WideLayout.isPhone(size);
     Widget button(String label, VoidCallback? onPressed, {bool main = false}) {
       const style = ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(48, 56)),
@@ -367,11 +377,12 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
     return Row(
       children: [
         button('Undo', _session.canUndo ? _session.undo : null),
-        button(
-          'Graphs',
-          () => setState(() => _graphs = !_graphs),
-          main: _graphs,
-        ),
+        if (graphsButton)
+          button(
+            'Graphs',
+            () => setState(() => _graphs = !_graphs),
+            main: _graphs,
+          ),
         button('More', _more),
         button('Done', _done),
       ],
@@ -415,12 +426,16 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
             onMove: _moveShot,
           );
 
+    final nextLabel = next == null ? null : nextShotLabel(series, next);
+    void toggle(String id) =>
+        setState(() => _openId = id == _openId ? null : id);
+    void close() => setState(() => _openId = null);
     final strip = ShotStrip(
       series: series,
       openId: open?.id,
-      nextLabel: next == null ? null : _nextLabel(series, next),
-      onTap: (id) => setState(() => _openId = id == _openId ? null : id),
-      onNext: () => setState(() => _openId = null),
+      nextLabel: nextLabel,
+      onTap: toggle,
+      onNext: close,
     );
 
     Widget controls = PlotControls(
@@ -432,6 +447,8 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
       controls = QuickTable(
         openShotId: open?.id,
         onOpenShot: (id) => setState(() => _openId = id),
+        extraArmed: _extra,
+        onExtraLogged: () => setState(() => _extra = false),
         child: controls,
       );
     }
@@ -448,16 +465,23 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
             ),
     );
 
-    final size = MediaQuery.sizeOf(context);
-    final landscape = size.width > size.height;
-    if (size.shortestSide >= 600 ||
-        (landscape && (size.width >= 600 || size.height < 480))) {
+    if (_isWide(MediaQuery.sizeOf(context))) {
       return WideLayout(
         target: target,
         elevationGraph: graph(GraphAxis.elevation),
         windGraph: graph(GraphAxis.wind),
         shotStrip: strip,
         controls: controls,
+        // A past shoot's quick table is its shot table.
+        shotTable: series.entryMode == EntryMode.live
+            ? ShotTable(
+                series: series,
+                currentId: open?.id,
+                nextLabel: nextLabel,
+                onShot: toggle,
+                onNext: close,
+              )
+            : null,
         showGraphs: _graphs,
         leftHanded: settings.leftHanded,
       );
@@ -508,18 +532,5 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
         );
       },
     );
-  }
-
-  /// The label the next shot will get.
-  String _nextLabel(Series series, ShotKind kind) {
-    final next = Shot(
-      id: '',
-      createdAt: series.createdAt,
-      updatedAt: series.updatedAt,
-      seriesId: series.id,
-      seq: series.shots.length,
-      kind: kind,
-    );
-    return shotLabels(series.copyWith(shots: [...series.shots, next])).last;
   }
 }

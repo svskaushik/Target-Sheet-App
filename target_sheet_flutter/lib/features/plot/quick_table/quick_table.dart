@@ -11,22 +11,16 @@ import '../../../ui/choice_row.dart';
 import '../../../ui/value_stepper.dart';
 import '../controls.dart';
 import '../shot_menu.dart';
+import '../shot_table.dart';
 import '../sight_text.dart';
 
-const _calls = [
-  Choice(ShotCall.good, '✓', semanticLabel: 'Good'),
-  Choice(ShotCall.high, '↑', semanticLabel: 'High'),
-  Choice(ShotCall.low, '↓', semanticLabel: 'Low'),
-  Choice(ShotCall.left, '←', semanticLabel: 'Left'),
-  Choice(ShotCall.right, '→', semanticLabel: 'Right'),
-  Choice(ShotCall.bad, '✕', semanticLabel: 'Bad'),
-];
-
 /// The row being filled in: the open one, or else the last if a touch has
-/// placed it and no value is signalled yet. Null is the blank row.
-Shot? _currentRow(Series s, String? openShotId) {
+/// placed it and no value is signalled yet. Null is the blank row, which is
+/// also where an armed extra sighter goes.
+Shot? _currentRow(Series s, String? openShotId, {required bool extra}) {
   final open = s.shots.where((x) => x.id == openShotId).firstOrNull;
   if (open != null) return open;
+  if (extra) return null;
   final last = s.shots.lastOrNull;
   return last?.xMm != null && last?.signalledZone == null ? last : null;
 }
@@ -36,12 +30,18 @@ class QuickTable extends ConsumerStatefulWidget {
     super.key,
     required this.openShotId,
     required this.onOpenShot,
+    required this.extraArmed,
+    required this.onExtraLogged,
     required this.child,
   });
 
   /// The row a touch on the target gives a position to.
   final String? openShotId;
   final ValueChanged<String?> onOpenShot;
+
+  /// The next shot logged is an extra sighter.
+  final bool extraArmed;
+  final VoidCallback onExtraLogged;
 
   /// The live controls, which the table takes the place of.
   final Widget child;
@@ -58,11 +58,13 @@ class _QuickTableState extends ConsumerState<QuickTable> {
 
   void _value(String zone) {
     final s = _series;
-    final row = _currentRow(s, widget.openShotId);
+    final row = _currentRow(s, widget.openShotId, extra: widget.extraArmed);
     if (row == null) {
-      if (_session.logValue(zone) == null) {
+      final extra = widget.extraArmed;
+      if (_session.logValue(zone, extraSighter: extra) == null) {
         _say('Series complete. Add an extra sighter or tap Done.');
       }
+      if (extra) widget.onExtraLogged();
       return;
     }
     _session.updateShot(row.copyWith(signalledZone: () => zone));
@@ -76,7 +78,7 @@ class _QuickTableState extends ConsumerState<QuickTable> {
   /// also sets what the next row repeats.
   void _setSight({double? Function()? wind, double? Function()? elev}) {
     final s = _series;
-    final row = _currentRow(s, widget.openShotId);
+    final row = _currentRow(s, widget.openShotId, extra: widget.extraArmed);
     if (row != null) {
       _session.updateShot(row.copyWith(windMoa: wind, elevMoa: elev));
       if (row.id != s.shots.last.id) return;
@@ -90,7 +92,7 @@ class _QuickTableState extends ConsumerState<QuickTable> {
   /// One click; a setting that is not set counts from 0.
   void _step(int direction, {required bool wind}) {
     final s = _series;
-    final row = _currentRow(s, widget.openShotId);
+    final row = _currentRow(s, widget.openShotId, extra: widget.extraArmed);
     final now = wind
         ? (row == null ? s.currentWindMoa : row.windMoa)
         : (row == null ? s.currentElevMoa : row.elevMoa);
@@ -117,8 +119,9 @@ class _QuickTableState extends ConsumerState<QuickTable> {
     final s = ref.watch(seriesSessionProvider).value!;
     final title = Theme.of(context).textTheme.titleMedium;
     final labels = shotLabels(s);
-    final nextLabel = _nextLabel(s);
-    final row = _currentRow(s, widget.openShotId);
+    final kind = widget.extraArmed ? ShotKind.extraSighter : nextShotKind(s);
+    final nextLabel = kind == null ? null : nextShotLabel(s, kind);
+    final row = _currentRow(s, widget.openShotId, extra: widget.extraArmed);
     // The call and the menu follow the value, which has already moved on.
     final shot = row ?? s.shots.lastOrNull;
     final label = row == null ? nextLabel : labels[s.shots.indexOf(row)];
@@ -170,7 +173,7 @@ class _QuickTableState extends ConsumerState<QuickTable> {
           ),
           ChoiceRow<ShotCall>(
             key: const ValueKey('calls'),
-            choices: _calls,
+            choices: callChoices,
             selected: shot.call,
             // Tapping the call again clears it.
             onSelected: (call) => _session.updateShot(
@@ -179,104 +182,15 @@ class _QuickTableState extends ConsumerState<QuickTable> {
           ),
         ],
         const Divider(),
-        const _Cells(['Shot', 'Value', 'Elev', 'Wind', 'Call']),
-        for (final (i, e) in s.shots.indexed)
-          _line(
-            key: ValueKey('row-$i'),
-            current: e.id == row?.id,
-            onTap: () =>
-                widget.onOpenShot(e.id == widget.openShotId ? null : e.id),
-            cells: [
-              labels[i],
-              e.signalledZone ?? e.computedZone ?? '–',
-              elevText(e.elevMoa) ?? '–',
-              windText(e.windMoa) ?? '–',
-              _calls.where((c) => c.value == e.call).firstOrNull?.label ?? '',
-            ],
-          ),
-        if (nextLabel != null)
-          _line(
-            key: const ValueKey('row-next'),
-            current: row == null,
-            onTap: () => widget.onOpenShot(null),
-            cells: [
-              nextLabel,
-              '–',
-              elevText(s.currentElevMoa) ?? '–',
-              windText(s.currentWindMoa) ?? '–',
-              '',
-            ],
-          ),
+        ShotTable(
+          series: s,
+          currentId: row?.id,
+          nextLabel: nextLabel,
+          onShot: (id) =>
+              widget.onOpenShot(id == widget.openShotId ? null : id),
+          onNext: () => widget.onOpenShot(null),
+        ),
       ],
     );
   }
-
-  Widget _line({
-    required Key key,
-    required bool current,
-    required VoidCallback onTap,
-    required List<String> cells,
-  }) => MergeSemantics(
-    key: key,
-    child: Semantics(
-      button: true,
-      selected: current,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          alignment: Alignment.center,
-          // An outline as well as the fill: never colour alone.
-          decoration: current
-              ? BoxDecoration(
-                  color: Theme.of(context).colorScheme.secondaryContainer,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 2,
-                  ),
-                )
-              : null,
-          child: _Cells(cells),
-        ),
-      ),
-    ),
-  );
-
-  /// The label the next shot will get, or null when the series is complete.
-  String? _nextLabel(Series s) {
-    final kind = nextShotKind(s);
-    if (kind == null) return null;
-    final next = Shot(
-      id: '',
-      createdAt: s.createdAt,
-      updatedAt: s.updatedAt,
-      seriesId: s.id,
-      seq: s.shots.length,
-      kind: kind,
-    );
-    return shotLabels(s.copyWith(shots: [...s.shots, next])).last;
-  }
-}
-
-/// One line of the table, in equal columns.
-class _Cells extends StatelessWidget {
-  const _Cells(this.texts);
-
-  final List<String> texts;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (final text in texts)
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
-            ),
-          ),
-        ),
-    ],
-  );
 }

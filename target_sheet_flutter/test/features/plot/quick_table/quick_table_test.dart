@@ -193,10 +193,37 @@ void main() {
     );
   });
 
+  testWidgets('an armed extra sighter takes the next value', (tester) async {
+    await open(tester, countingShots: 1, convertibleSighters: 0);
+    // A shot placed by touch and still without a value is not filled instead.
+    await plot.tapAt(_high);
+    await plot.more('Add extra sighter');
+    expect(row(tester, 'next')[0], 'S1');
+    await plot.value('5');
+    expect(plot.open.shots, hasLength(2));
+    expect(plot.last.kind, ShotKind.extraSighter);
+    expect(plot.last.signalledZone, '5');
+    expect(plot.open.shots.first.signalledZone, isNull);
+    // Only the one.
+    expect(find.byKey(const ValueKey('row-next')), findsNothing);
+  });
+
+  testWidgets('a converted sighter keeps its letter in the list', (
+    tester,
+  ) async {
+    await open(tester);
+    await plot.value('V');
+    await plot.value('4');
+    await plot.tapText('A+B');
+    expect(row(tester, 0)[0], '1 (A)');
+    expect(row(tester, 1)[0], '2 (B)');
+  });
+
   testWidgets('fits a small phone at 200% text', (tester) async {
     await open(tester, size: smallPhone, textScale: 2);
-    // Sights are left unset: a long value overflows the shared ValueStepper
-    // at this size, here as in the live controls.
+    await plot.type('Elev', '11.25');
+    await plot.type('Wind', '12.5L');
+    expect(tester.takeException(), isNull);
     await plot.value('V');
     await plot.call('✕');
     expect(tester.takeException(), isNull);

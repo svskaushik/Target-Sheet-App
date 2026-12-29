@@ -260,11 +260,13 @@ class SeriesSession extends AsyncNotifier<Series?> {
     );
   }
 
-  /// Saves the series in progress as finished and closes it.
-  void finish() {
+  /// Saves the series in progress as finished and closes it, at once. The
+  /// future completes when it has also been counted towards the next export.
+  Future<void> finish() {
     final s = _openInProgress;
     _switchTo(null);
     _queue.save(s.copyWith(status: SeriesStatus.finished));
+    return _countFinished();
   }
 
   /// Deletes the series in progress. It can be restored.
@@ -294,6 +296,18 @@ class SeriesSession extends AsyncNotifier<Series?> {
     final series = await _inProgress();
     if (!ref.mounted) return;
     _switchTo(series);
+  }
+
+  /// The count only times the backup reminder, so its failure is ignored.
+  Future<void> _countFinished() async {
+    final repository = ref.read(settingsRepositoryProvider);
+    await _queue.settle();
+    try {
+      final settings = await repository.watch().first;
+      await repository.save(
+        settings.copyWith(seriesSinceExport: settings.seriesSinceExport + 1),
+      );
+    } catch (_) {}
   }
 
   SaveQueue get _queue => ref.read(saveStateProvider.notifier);

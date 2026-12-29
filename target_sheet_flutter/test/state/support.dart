@@ -12,15 +12,20 @@ const icfra600 = 'icfra-tr-600y@2024';
 /// A session over fake repositories. Passing the same fakes to a second one is
 /// a restart of the app.
 class Harness {
-  Harness({FakeSeriesRepository? series, FakeRifleRepository? rifles})
-    : series = series ?? FakeSeriesRepository(),
-      rifles = rifles ?? FakeRifleRepository() {
+  Harness({
+    FakeSeriesRepository? series,
+    FakeRifleRepository? rifles,
+    FakeSettingsRepository? settings,
+  }) : settings = settings ?? FakeSettingsRepository(),
+       series = series ?? FakeSeriesRepository(),
+       rifles = rifles ?? FakeRifleRepository() {
     container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
         seriesRepositoryProvider.overrideWithValue(this.series),
         rifleRepositoryProvider.overrideWithValue(this.rifles),
         sightRecordRepositoryProvider.overrideWithValue(sights),
+        settingsRepositoryProvider.overrideWithValue(this.settings),
       ],
     );
     container.listen(seriesSessionProvider, (_, _) {});
@@ -29,9 +34,13 @@ class Harness {
 
   final FakeSeriesRepository series;
   final FakeRifleRepository rifles;
+  final FakeSettingsRepository settings;
   final sights = FakeSightRecordRepository();
   final saveStates = <SaveState>[];
   late final ProviderContainer container;
+
+  Future<int> sinceExport() async =>
+      (await settings.watch().first).seriesSinceExport;
 
   SeriesSession get session => container.read(seriesSessionProvider.notifier);
   SaveQueue get queue => container.read(saveStateProvider.notifier);

@@ -1,7 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:target_sheet/data/repositories/settings_repository.dart';
+import 'package:target_sheet/state/save_queue.dart';
 import 'package:targetsheet_core/core.dart';
 
+import '../data/fakes/fake_repositories.dart';
 import 'support.dart';
+
+class FailingSettings extends FakeSettingsRepository {
+  @override
+  Future<void> save(AppSettings s) async => throw Exception('disk full');
+}
 
 void main() {
   late Harness h;
@@ -410,6 +418,39 @@ void main() {
       h.session.undo();
       expect(h.openOrNull, isNull);
       expect((await h.stored(id))!.status, SeriesStatus.finished);
+    });
+
+    test('finish counts each series once towards the next export', () async {
+      await h.start();
+      final id = h.open.id;
+      await h.session.finish();
+      expect(await h.sinceExport(), 1);
+
+      await h.session.openForEdit(id);
+      h.session.logValue('5');
+      await h.session.closeEdit();
+      expect(await h.sinceExport(), 1);
+
+      await h.start();
+      h.session.discard();
+      await h.queue.settle();
+      expect(await h.sinceExport(), 1);
+
+      await h.start();
+      await h.session.finish();
+      expect(await h.sinceExport(), 2);
+    });
+
+    test('a settings failure does not undo or block the finish', () async {
+      h = Harness(settings: FailingSettings());
+      await h.load();
+      await h.start();
+      final id = h.open.id;
+      await h.session.finish();
+
+      expect(h.openOrNull, isNull);
+      expect((await h.stored(id))!.status, SeriesStatus.finished);
+      expect(h.saveState, SaveState.saved);
     });
 
     test('discard deletes it, and it can be restored', () async {

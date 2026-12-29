@@ -150,6 +150,18 @@ abstract interface class SettingsRepository {
 abstract interface class SnapshotStore { Future<void> take(); }   // keeps the last three
 ```
 
+`AppSettings` lives beside the repositories. It has one field per `app_settings` key in [03-data-model.md](03-data-model.md), with the same name:
+
+| Field | Type | Default |
+|---|---|---|
+| `theme` | `enum ThemeChoice { system, light, sunlight, dark }` | `system` |
+| `quietMode`, `suggestWind`, `leftHanded`, `rulesNoticeSeen` | `bool` | `false` |
+| `suggestElevation`, `keepAwake`, `haptics` | `bool` | `true` |
+| `defaultBody` / `defaultUnit` / `defaultRifleId` | `RuleBody?` / `DistanceUnit?` / `String?` | null |
+| `defaultCountingShots` | `int` | 10 |
+| `lastExportAt` | `DateTime?` (UTC) | null |
+| `seriesSinceExport` | `int` | 0 |
+
 `Shot` and `Series` hold the fields in [03-data-model.md](03-data-model.md), are immutable, and have `copyWith` and value equality.
 `copyWith` must be able to set a nullable field to null. **`suggestedSetting` takes no "current setting" argument**, so defect D3 cannot return.
 Use plain final classes. Do not add freezed.

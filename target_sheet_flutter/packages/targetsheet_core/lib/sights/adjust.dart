@@ -1,7 +1,7 @@
 /// Small changes made by hand to a sight setting or a shot's position.
 library;
 
-import '../geometry/coordinate_system.dart';
+import '../geometry/model_point.dart';
 import '../geometry/distance.dart';
 
 const double _nudgeMoa = 0.1;

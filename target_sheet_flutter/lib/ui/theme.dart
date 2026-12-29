@@ -11,6 +11,9 @@ final lightTheme = _theme(
     onPrimary: Color(0xFFFFFFFF),
     secondary: Color(0xFF8A5300),
     onSecondary: Color(0xFFFFFFFF),
+    // The fill behind the selected row.
+    secondaryContainer: Color(0xFFF2DDB8),
+    onSecondaryContainer: Color(0xFF111827),
     error: Color(0xFFA32D2D),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFFCEBEB),
@@ -33,6 +36,9 @@ final sunlightTheme = _theme(
     onPrimary: Color(0xFFFFFFFF),
     secondary: Color(0xFF000000),
     onSecondary: Color(0xFFFFFFFF),
+    // The fill behind the selected row.
+    secondaryContainer: Color(0xFFFFE08A),
+    onSecondaryContainer: Color(0xFF000000),
     error: Color(0xFF8B0000),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFFFFFFF),
@@ -50,6 +56,9 @@ final darkTheme = _theme(
     onPrimary: Color(0xFF1B1815),
     secondary: Color(0xFFEF9F27),
     onSecondary: Color(0xFF1B1815),
+    // The fill behind the selected row.
+    secondaryContainer: Color(0xFF4A3814),
+    onSecondaryContainer: Color(0xFFF3EDE1),
     error: Color(0xFFFFB4AB),
     onError: Color(0xFF690005),
     errorContainer: Color(0xFF5C1A17),

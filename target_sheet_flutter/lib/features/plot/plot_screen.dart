@@ -507,6 +507,8 @@ class _PlotScreenState extends ConsumerState<PlotScreen>
             strip,
             Expanded(
               child: SingleChildScrollView(
+                // Each view starts at its own top.
+                key: ValueKey(_graphs),
                 // The graphs go edge to edge, to line up with the target.
                 padding: _graphs
                     ? EdgeInsets.zero

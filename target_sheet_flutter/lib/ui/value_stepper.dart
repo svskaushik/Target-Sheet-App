@@ -90,41 +90,49 @@ class _ValueStepperState extends State<ValueStepper> {
               label: 'Decrease ${widget.label}',
               onStep: () => widget.onDecrement(),
             ),
+            // The value gives way, never the buttons.
             if (_editing)
-              SizedBox(
-                width: MediaQuery.textScalerOf(context).scale(72),
-                child: Semantics(
-                  label: widget.label,
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focus,
-                    autofocus: true,
-                    keyboardType: widget.keyboardType,
-                    textInputAction: TextInputAction.done,
-                    textAlign: TextAlign.center,
-                    style: style,
-                    onTapOutside: (_) => _focus.unfocus(),
-                    onSubmitted: (_) => _focus.unfocus(),
+              Flexible(
+                child: SizedBox(
+                  width: MediaQuery.textScalerOf(context).scale(72),
+                  child: Semantics(
+                    label: widget.label,
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focus,
+                      autofocus: true,
+                      keyboardType: widget.keyboardType,
+                      textInputAction: TextInputAction.done,
+                      textAlign: TextAlign.center,
+                      style: style,
+                      onTapOutside: (_) => _focus.unfocus(),
+                      onSubmitted: (_) => _focus.unfocus(),
+                    ),
                   ),
                 ),
               )
             else
-              Semantics(
-                button: true,
-                label: '${widget.label} ${widget.text ?? 'not set'}',
-                excludeSemantics: true,
-                onTap: _edit,
-                child: InkWell(
+              Flexible(
+                child: Semantics(
+                  button: true,
+                  label: '${widget.label} ${widget.text ?? 'not set'}',
+                  excludeSemantics: true,
                   onTap: _edit,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 72,
-                      minHeight: 56,
-                    ),
-                    child: Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: Text(shown, style: style),
+                  child: InkWell(
+                    onTap: _edit,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 72,
+                        minHeight: 56,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(shown, style: style),
+                        ),
+                      ),
                     ),
                   ),
                 ),

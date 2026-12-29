@@ -64,7 +64,7 @@ void main() {
   for (final scale in [1.0, 2.0]) {
     for (final size in [tablet, wideTablet]) {
       testWidgets('$size at ${scale}x', (tester) async {
-        final plot = await open(tester, size: size, textScale: scale);
+        await open(tester, size: size, textScale: scale);
         expect(tester.takeException(), isNull);
         expectAligned(tester, windUnder: true);
 
@@ -85,9 +85,8 @@ void main() {
         );
 
         await expectControlsReachable(tester);
-        await plot.tapText('Graphs');
-        expectAligned(tester, windUnder: true);
-        expect(find.bySemanticsLabel('Increase Elev'), findsOneWidget);
+        // Both graphs are always up, so there is nothing to ask for.
+        expect(find.text('Graphs'), findsNothing);
         expect(tester.takeException(), isNull);
       });
     }
@@ -144,6 +143,44 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final size in [tablet, wideTablet, const Size(700, 500)]) {
+    testWidgets('the full shot table is with the controls at $size', (
+      tester,
+    ) async {
+      final plot = await open(tester, size: size);
+      final rows = find.byKey(const ValueKey('row-0'));
+      expect(find.text('Call'), findsWidgets);
+      expect(find.byKey(const ValueKey('row-3')), findsOneWidget);
+      await plot.tap(rows);
+      expect(find.text('Shot A was fired on'), findsOneWidget);
+      // Again closes it, as does the next row.
+      await plot.tap(rows);
+      expect(find.text('Shot A was fired on'), findsNothing);
+      await plot.tap(rows);
+      await plot.tap(find.byKey(const ValueKey('row-next')));
+      expect(find.text('Shot A was fired on'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a phone has no shot table, in either direction', (tester) async {
+    await open(tester, size: landscapePhone);
+    expect(find.byKey(const ValueKey('row-0')), findsNothing);
+    expect(find.text('Graphs'), findsOneWidget);
+    tester.view.physicalSize = phone;
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('row-0')), findsNothing);
+    expect(find.text('Graphs'), findsOneWidget);
+  });
+
+  testWidgets('a past shoot has one table on a tablet', (tester) async {
+    final plot = Plot(tester);
+    await plot.start(mode: EntryMode.after);
+    plot.session.logValue('5');
+    await plot.pump(size: wideTablet);
+    expect(find.byKey(const ValueKey('row-0')), findsOneWidget);
+  });
 
   testWidgets('rotating mid-placement loses nothing', (tester) async {
     final plot = await open(tester, size: phone);

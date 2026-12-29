@@ -19,7 +19,7 @@ const zoneChoices = [
   Choice('M', 'M', semanticLabel: 'Miss'),
 ];
 
-const _calls = [
+const callChoices = [
   Choice(ShotCall.good, '✓', semanticLabel: 'Good'),
   Choice(ShotCall.high, '↑', semanticLabel: 'High'),
   Choice(ShotCall.low, '↓', semanticLabel: 'Low'),
@@ -144,7 +144,7 @@ class _PlotControlsState extends ConsumerState<PlotControls> {
           Text('Call', style: title),
           ChoiceRow<ShotCall>(
             key: const ValueKey('calls'),
-            choices: _calls,
+            choices: callChoices,
             selected: shot.call,
             // Tapping the call again clears it.
             onSelected: (call) => _session.updateShot(

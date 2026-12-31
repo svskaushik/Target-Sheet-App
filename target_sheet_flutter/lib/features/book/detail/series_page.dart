@@ -23,6 +23,7 @@ import '../../../ui/choice_row.dart';
 import '../../../ui/score_text.dart';
 import '../../../ui/status_banner.dart';
 import '../../plot/shot_table.dart';
+import '../list/series_row.dart' show dayText;
 import '../../plot/sight_text.dart';
 
 /// From this width the target and graphs sit beside the figures.
@@ -288,7 +289,7 @@ class _SeriesPageState extends ConsumerState<SeriesPage> {
           of: series.countingShots,
         ),
         Text(
-          '${words.formatMediumDate(shot)} · '
+          '${dayText(series.shotAt)} · '
           '${words.formatTimeOfDay(TimeOfDay.fromDateTime(shot))}',
         ),
         if (face == null)

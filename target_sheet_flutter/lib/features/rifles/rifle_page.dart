@@ -78,11 +78,12 @@ class RiflePage extends ConsumerWidget {
             ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
         tooltip: 'Add setting',
         onPressed: records == null ? null : add,
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Add setting'),
       ),
       body: records == null
           ? const Center(child: CircularProgressIndicator())

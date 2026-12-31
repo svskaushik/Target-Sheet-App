@@ -37,7 +37,8 @@ void main() {
     await app.pump();
 
     await app.tapText('New series');
-    expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    final waiting = find.widgetWithText(FilledButton, 'Choose a distance');
+    expect(tester.widget<FilledButton>(waiting).onPressed, isNull);
     expect(find.text('600y\nel 11'), findsOneWidget);
     expect(find.text('300y'), findsOneWidget);
     await app.tapText('600y\nel 11');

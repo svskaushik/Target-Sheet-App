@@ -331,61 +331,63 @@ void main() {
     });
   }
 
-  testWidgets('loads, filters and builds 500 series in under 500 ms', (
-    tester,
-  ) async {
-    final db = memoryDatabase();
-    final stored = DriftSeriesRepository(db);
-    await tester.runAsync(() async {
-      for (var i = 0; i < 500; i++) {
-        await stored.saveSeries(
-          shoot(
-            's$i',
-            rifleId: null,
-            faceId: i.isEven ? 'icfra-tr-600y@2024' : 'icfra-tr-300y@2024',
-            shotAt: day1.subtract(Duration(hours: 8 * i)),
-            zones: List.filled(12, '5'),
-          ),
-        );
+  testWidgets(
+    'loads, filters and builds 500 series in under 500 ms',
+    tags: 'timing',
+    (tester) async {
+      final db = memoryDatabase();
+      final stored = DriftSeriesRepository(db);
+      await tester.runAsync(() async {
+        for (var i = 0; i < 500; i++) {
+          await stored.saveSeries(
+            shoot(
+              's$i',
+              rifleId: null,
+              faceId: i.isEven ? 'icfra-tr-600y@2024' : 'icfra-tr-300y@2024',
+              shotAt: day1.subtract(Duration(hours: 8 * i)),
+              zones: List.filled(12, '5'),
+            ),
+          );
+        }
+      });
+      final book = Book(tester);
+      // Single frames, so that the harness's waiting is not counted.
+      Future<void> filterTo300() async {
+        await tester.pump();
+        await tester.tap(filter('distance'));
+        await tester.pump();
+        await tester.tap(menuItem('300 yd'));
+        await tester.pump();
+        // A menu runs its choice after the frame that closes it.
+        await tester.pump();
       }
-    });
-    final book = Book(tester);
-    // Single frames, so that the harness's waiting is not counted.
-    Future<void> filterTo300() async {
-      await tester.pump();
-      await tester.tap(filter('distance'));
-      await tester.pump();
-      await tester.tap(menuItem('300 yd'));
-      await tester.pump();
-      // A menu runs its choice after the frame that closes it.
-      await tester.pump();
-    }
 
-    // Once over two series first, so that compiling the code is not counted.
-    final few = (await tester.runAsync(() => stored.watchFinished().first))!;
-    await book.mount(loaded: few.sublist(0, 2));
-    await filterTo300();
-    await tester.pumpWidget(const SizedBox());
-
-    // The best of three: the other test files share this machine, and a busy
-    // moment says nothing about the list.
-    var best = const Duration(days: 1);
-    for (var run = 0; run < 3; run++) {
-      await tester.pumpWidget(const SizedBox());
-      final watch = Stopwatch()..start();
-      final loaded = (await tester.runAsync(
-        () => stored.watchFinished().first,
-      ))!;
-      await book.mount(loaded: loaded);
+      // Once over two series first, so that compiling the code is not counted.
+      final few = (await tester.runAsync(() => stored.watchFinished().first))!;
+      await book.mount(loaded: few.sublist(0, 2));
       await filterTo300();
-      watch.stop();
-      if (watch.elapsed < best) best = watch.elapsed;
+      await tester.pumpWidget(const SizedBox());
 
-      expect(loaded.expand((s) => s.shots), hasLength(6000));
-      expect(row('s1'), findsOneWidget);
-      expect(row('s0'), findsNothing);
-    }
-    expect(best.inMilliseconds, lessThan(500));
-    await tester.runAsync(db.close);
-  });
+      // The best of three: the other test files share this machine, and a busy
+      // moment says nothing about the list.
+      var best = const Duration(days: 1);
+      for (var run = 0; run < 3; run++) {
+        await tester.pumpWidget(const SizedBox());
+        final watch = Stopwatch()..start();
+        final loaded = (await tester.runAsync(
+          () => stored.watchFinished().first,
+        ))!;
+        await book.mount(loaded: loaded);
+        await filterTo300();
+        watch.stop();
+        if (watch.elapsed < best) best = watch.elapsed;
+
+        expect(loaded.expand((s) => s.shots), hasLength(6000));
+        expect(row('s1'), findsOneWidget);
+        expect(row('s0'), findsNothing);
+      }
+      expect(best.inMilliseconds, lessThan(500));
+      await tester.runAsync(db.close);
+    },
+  );
 }

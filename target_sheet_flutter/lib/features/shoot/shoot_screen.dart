@@ -1,8 +1,6 @@
 /// The Shoot tab (04 §4).
 library;
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:targetsheet_core/core.dart';
@@ -13,98 +11,32 @@ import '../../state/session.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/score_text.dart';
 import '../../ui/status_banner.dart';
-import 'series_sheet.dart';
+import '../book/list/series_row.dart' show dayText;
+import 'series_actions.dart';
 import 'shoot_providers.dart';
 
-enum _Open { finish, discard }
-
 class ShootScreen extends ConsumerStatefulWidget {
-  const ShootScreen({super.key, required this.onPlot});
+  const ShootScreen({
+    super.key,
+    required this.onPlot,
+    required this.onResults,
+    this.actions = const [],
+  });
 
   /// Shows the series of [seriesSessionProvider].
   final VoidCallback onPlot;
+
+  /// Shows the series page of a finished one.
+  final void Function(String seriesId) onResults;
+
+  /// For the app bar.
+  final List<Widget> actions;
 
   @override
   ConsumerState<ShootScreen> createState() => _ShootScreenState();
 }
 
 class _ShootScreenState extends ConsumerState<ShootScreen> {
-  Future<void> _setUp(SeriesSetup initial) async {
-    final setup = await showModalBottomSheet<SeriesSetup>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: SeriesSheet(initial: initial),
-      ),
-    );
-    if (setup == null || !mounted) return;
-
-    final session = ref.read(seriesSessionProvider.notifier);
-    final open = await ref.read(seriesSessionProvider.future);
-    if (!mounted) return;
-    if (open != null && open.status == SeriesStatus.inProgress) {
-      final answer = await _askAboutOpen(open);
-      if (answer == null || !mounted) return;
-      switch (answer) {
-        case _Open.finish:
-          // The finish sheet asks, so it is finished from there.
-          if (conversionUnanswered(open)) return widget.onPlot();
-          // It closes at once; only the backup count is still to come.
-          unawaited(session.finish());
-        case _Open.discard:
-          session.discard();
-      }
-    }
-
-    final face = currentFaces(
-      body: setup.body,
-      unit: setup.unit,
-    ).firstWhere((f) => f.distance.value == setup.distance);
-    final rifle = ref
-        .read(riflesProvider)
-        .value
-        ?.where((r) => r.id == setup.rifleId)
-        .firstOrNull;
-    await session.start(
-      mode: setup.shotAt == null ? EntryMode.live : EntryMode.after,
-      faceId: face.id,
-      targetSystem: setup.system,
-      countingShots: setup.countingShots,
-      convertibleSighters: setup.sighters,
-      rifle: rifle,
-      ammunitionId: setup.ammunitionId,
-      shotAt: setup.shotAt,
-    );
-    if (mounted) widget.onPlot();
-  }
-
-  Future<_Open?> _askAboutOpen(Series open) => showDialog<_Open>(
-    context: context,
-    builder: (context) => AlertDialog(
-      scrollable: true,
-      content: Text('Your ${open.faceLabel} series is still in progress.'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, _Open.discard),
-          child: const Text('Discard it'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _Open.finish),
-          child: const Text('Finish it'),
-        ),
-      ],
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final settings =
@@ -132,7 +64,7 @@ class _ShootScreenState extends ConsumerState<ShootScreen> {
         ammunition != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Shoot')),
+      appBar: AppBar(title: const Text('Shoot'), actions: widget.actions),
       body: Column(
         children: [
           if (saveState == SaveState.failed)
@@ -164,36 +96,10 @@ class _ShootScreenState extends ConsumerState<ShootScreen> {
     List<Series> finished,
     SeriesSetup Function(Series?) setup,
   ) {
-    final last = open ?? finished.firstOrNull;
     final today = totalForDay(finished, DateTime.now());
-    final actions = [
-      FilledButton(
-        onPressed: () => _setUp(setup(last)),
-        style: FilledButton.styleFrom(minimumSize: const Size(48, 56)),
-        child: const Text('New series'),
-      ),
-      OutlinedButton(
-        onPressed: () {
-          final now = DateTime.now().toUtc();
-          final s = setup(last);
-          _setUp((
-            body: s.body,
-            unit: s.unit,
-            distance: s.distance,
-            countingShots: s.countingShots,
-            sighters: s.sighters,
-            rifleId: s.rifleId,
-            ammunitionId: s.ammunitionId,
-            system: s.system,
-            shotAt: now,
-          ));
-        },
-        style: OutlinedButton.styleFrom(minimumSize: const Size(48, 56)),
-        child: const Text('Enter a past shoot'),
-      ),
-    ];
+    final actions = newSeriesButtons(context, ref, onPlot: widget.onPlot);
 
-    if (last == null) {
+    if (open == null && finished.isEmpty) {
       return EmptyState(
         message: 'Your shoots will appear here.',
         actions: actions,
@@ -206,12 +112,9 @@ class _ShootScreenState extends ConsumerState<ShootScreen> {
       children: [
         if (open != null) _inProgress(open),
         if (finished.isNotEmpty) ...[
-          Text(
-            'Start again at',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('Recent shoots', style: Theme.of(context).textTheme.titleMedium),
           for (final series in lastThreeDistances(finished))
-            _again(series, setup(series)),
+            _recent(series, setup(series)),
         ],
         ...actions,
         if (today.series > 0)
@@ -262,8 +165,8 @@ class _ShootScreenState extends ConsumerState<ShootScreen> {
     );
   }
 
-  /// Opens the sheet as [series] was set up, so that Start repeats it.
-  Widget _again(Series series, SeriesSetup setup) {
+  /// A finished shoot: its results, and a separate button to repeat it.
+  Widget _recent(Series series, SeriesSetup setup) {
     final rifleId = setup.rifleId;
     final saved = rifleId == null
         ? null
@@ -273,29 +176,74 @@ class _ShootScreenState extends ConsumerState<ShootScreen> {
             Distance(series.distanceValue, series.distanceUnit),
           );
     final total = totalOf(series);
-    return OutlinedButton(
-      key: ValueKey('again-${series.faceLabel}'),
-      onPressed: () => _setUp(setup),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(48, 56),
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
-        padding: const EdgeInsets.all(12),
-      ),
-      child: Row(
+    final theme = Theme.of(context);
+    final label = series.faceLabel;
+    return Card(
+      key: ValueKey('recent-$label'),
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
+          MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: () => widget.onResults(series.id),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(label, style: theme.textTheme.titleMedium),
+                            Wrap(
+                              spacing: 12,
+                              children: [
+                                Text('${total.points}.${total.v}'),
+                                Text(dayText(series.shotAt)),
+                              ],
+                            ),
+                            Text(
+                              'View results',
+                              style: theme.textTheme.labelLarge!.copyWith(
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(8),
             child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 12,
+              runSpacing: 4,
               children: [
-                Text(series.faceLabel),
                 if (saved != null)
                   Text('el ${elevationText(saved.record.elevationMoa)}'),
-                Text('${total.points}.${total.v}'),
+                FilledButton.tonalIcon(
+                  key: ValueKey('again-$label'),
+                  onPressed: () =>
+                      setUpSeries(context, ref, setup, onPlot: widget.onPlot),
+                  icon: const Icon(Icons.replay),
+                  label: const Text('Shoot again'),
+                ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right),
         ],
       ),
     );

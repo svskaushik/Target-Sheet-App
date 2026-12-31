@@ -35,12 +35,20 @@ const double _graphBeside = 480;
 const double _graphShare = 0.4;
 
 class SeriesPage extends ConsumerStatefulWidget {
-  const SeriesPage({super.key, required this.seriesId, required this.onEdit});
+  const SeriesPage({
+    super.key,
+    required this.seriesId,
+    required this.onEdit,
+    this.actions = const [],
+  });
 
   final String seriesId;
 
   /// Shows the series of [seriesSessionProvider].
   final VoidCallback onEdit;
+
+  /// For the app bar.
+  final List<Widget> actions;
 
   @override
   ConsumerState<SeriesPage> createState() => _SeriesPageState();
@@ -150,6 +158,7 @@ class _SeriesPageState extends ConsumerState<SeriesPage> {
 
     return Scaffold(
       appBar: AppBar(
+        actions: widget.actions,
         title: series == null
             ? null
             : FittedBox(fit: BoxFit.scaleDown, child: Text(series.faceLabel)),

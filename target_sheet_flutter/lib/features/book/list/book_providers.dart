@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:targetsheet_core/core.dart';
 
 import '../../../state/providers.dart';
+import '../../../state/session.dart';
 import '../../shoot/shoot_providers.dart';
 
 final deletedSeriesProvider = StreamProvider<List<Series>>(
@@ -24,3 +25,11 @@ final bookRifleNamesProvider = FutureProvider<Map<String, String>>((ref) async {
   }
   return names;
 });
+
+/// A restored series may be the one in progress. With a series already open,
+/// reloading would close one being edited, so it is left alone.
+void reloadSessionAfterRestore(ProviderContainer container) {
+  if (container.read(seriesSessionProvider).value == null) {
+    container.invalidate(seriesSessionProvider);
+  }
+}

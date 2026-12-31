@@ -7,7 +7,10 @@ import 'package:targetsheet_core/core.dart';
 import 'support.dart';
 
 final start = find.widgetWithText(FilledButton, 'Start');
-Finder row(String label) => find.byKey(ValueKey('again-$label'));
+
+/// The card of a recent shoot, and its two ways on.
+Finder row(String label) => find.byKey(ValueKey('recent-$label'));
+Finder again(String label) => find.byKey(ValueKey('again-$label'));
 
 void main() {
   testWidgets('with no series it says so and offers both ways in', (
@@ -131,7 +134,7 @@ void main() {
     await app.pump();
 
     const label = 'ICFRA / NRAA 600y';
-    expect(find.text('Start again at'), findsOneWidget);
+    expect(find.text('Recent shoots'), findsOneWidget);
     expect(
       find.descendant(of: row(label), matching: find.text('el 11')),
       findsOneWidget,
@@ -140,7 +143,7 @@ void main() {
       find.descendant(of: row(label), matching: find.text('14.1')),
       findsOneWidget,
     );
-    await app.tap(row(label));
+    await app.tap(again(label));
     await app.tap(start);
 
     final open = (await app.inProgress())!;

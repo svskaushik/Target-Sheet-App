@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../state/providers.dart';
-import '../../../state/session.dart';
 import '../../../ui/empty_state.dart';
 import 'book_providers.dart';
 import 'series_row.dart';
@@ -16,8 +15,7 @@ class RecentlyDeletedScreen extends ConsumerWidget {
   Future<void> _restore(WidgetRef ref, String id) async {
     final container = ProviderScope.containerOf(ref.context);
     await ref.read(seriesRepositoryProvider).restoreSeries(id);
-    // A restored series may be the one in progress.
-    container.invalidate(seriesSessionProvider);
+    reloadSessionAfterRestore(container);
   }
 
   @override

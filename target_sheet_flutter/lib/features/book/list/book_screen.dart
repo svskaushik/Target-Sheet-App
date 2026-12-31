@@ -25,10 +25,25 @@ const _bodyNames = {
 typedef _Item = ({String? day, String? total, Series? series});
 
 class BookScreen extends ConsumerStatefulWidget {
-  const BookScreen({super.key, required this.onOpen});
+  const BookScreen({
+    super.key,
+    required this.onOpen,
+    this.selectedId,
+    this.actions = const [],
+    this.emptyActions = const [],
+  });
 
   /// Shows the series page.
   final void Function(String seriesId) onOpen;
+
+  /// The series shown beside the list, to be marked in it.
+  final String? selectedId;
+
+  /// For the app bar, after the menu.
+  final List<Widget> actions;
+
+  /// Offered while there are no series.
+  final List<Widget> emptyActions;
 
   @override
   ConsumerState<BookScreen> createState() => _BookScreenState();
@@ -124,7 +139,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
             onPressed: () async {
               await queue.settle();
               await repository.restoreSeries(id);
-              container.invalidate(seriesSessionProvider);
+              reloadSessionAfterRestore(container);
               if (mounted) setState(() => _hidden.remove(id));
             },
           ),
@@ -145,7 +160,10 @@ class _BookScreenState extends ConsumerState<BookScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book'), actions: [_menu()]),
+      appBar: AppBar(
+        title: const Text('Book'),
+        actions: [_menu(), ...widget.actions],
+      ),
       body: Column(
         children: [
           if (ref.watch(saveStateProvider) == SaveState.failed)
@@ -189,8 +207,11 @@ class _BookScreenState extends ConsumerState<BookScreen> {
 
   Widget _list(List<Series> finished, Map<String, String> rifles) {
     if (finished.every((s) => _hidden.contains(s.id))) {
-      return const SingleChildScrollView(
-        child: EmptyState(message: 'Your shoots will appear here.'),
+      return SingleChildScrollView(
+        child: EmptyState(
+          message: 'Your shoots will appear here.',
+          actions: widget.emptyActions,
+        ),
       );
     }
     final items = _byDay(finished.where(_matches).toList());
@@ -222,11 +243,19 @@ class _BookScreenState extends ConsumerState<BookScreen> {
               onDismissed: (_) => _delete(series.id),
               child: Column(
                 children: [
-                  SeriesRow(
-                    key: ValueKey('series-${series.id}'),
-                    series: series,
-                    rifle: rifles[series.rifleId],
-                    onTap: () => widget.onOpen(series.id),
+                  Semantics(
+                    selected: series.id == widget.selectedId,
+                    child: Material(
+                      color: series.id == widget.selectedId
+                          ? Theme.of(context).colorScheme.secondaryContainer
+                          : Colors.transparent,
+                      child: SeriesRow(
+                        key: ValueKey('series-${series.id}'),
+                        series: series,
+                        rifle: rifles[series.rifleId],
+                        onTap: () => widget.onOpen(series.id),
+                      ),
+                    ),
                   ),
                   const Divider(height: 1),
                 ],

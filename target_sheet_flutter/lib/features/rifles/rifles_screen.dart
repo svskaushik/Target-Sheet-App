@@ -11,7 +11,10 @@ import 'rifle_page.dart';
 import 'rifle_widgets.dart';
 
 class RiflesScreen extends ConsumerWidget {
-  const RiflesScreen({super.key});
+  const RiflesScreen({super.key, this.actions = const []});
+
+  /// For the app bar.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,7 +23,7 @@ class RiflesScreen extends ConsumerWidget {
     void add() => openPage(context, const RifleForm());
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Rifles')),
+      appBar: AppBar(title: const Text('Rifles'), actions: actions),
       floatingActionButton: rifles == null || rifles.isEmpty
           ? null
           : FloatingActionButton.extended(

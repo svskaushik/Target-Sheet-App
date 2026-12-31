@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +6,7 @@ import 'package:targetsheet_core/core.dart';
 import '../../../state/providers.dart';
 import '../../../state/save_queue.dart';
 import '../../../ui/choice_row.dart';
+import 'stored_conditions.dart';
 import 'wind_clock.dart';
 
 const _lights = {
@@ -79,7 +78,7 @@ class _ConditionsSheetState extends ConsumerState<ConditionsSheet> {
         .firstOrNull
         ?.conditionsJson;
     if (json == null || !mounted) return;
-    final last = Conditions.fromJson(jsonDecode(json) as Map<String, Object?>);
+    final last = StoredConditions(json).known;
     if (last != Conditions()) setState(() => _last = last);
   }
 

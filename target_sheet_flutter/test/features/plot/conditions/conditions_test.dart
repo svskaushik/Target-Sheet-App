@@ -131,17 +131,48 @@ void main() {
     expect(plot.open, same(before));
   });
 
-  testWidgets('closing by the barrier saves too, as one step to undo', (
+  testWidgets('each change is written while the sheet is still open', (
     tester,
   ) async {
     await start(tester);
+    Future<Map<String, Object?>> stored() async {
+      await plot.flush();
+      final series = await plot.series.byId(plot.open.id);
+      return jsonDecode(series!.conditionsJson) as Map<String, Object?>;
+    }
+
     await openSheet();
     await plot.tap(choice('flag', '2'));
-    await plot.tap(choice('light', 'Bright'));
+    expect(await stored(), {'v': 1, 'flag': 2});
+    await type('temperature', '7');
+    expect(await stored(), {'v': 1, 'flag': 2, 'tempC': 7.0});
+    await type('notes', 'gusty');
+    expect(await stored(), {'v': 1, 'flag': 2, 'tempC': 7.0, 'notes': 'gusty'});
+    expect(find.byKey(_sheet), findsOneWidget);
+
     await plot.dismiss();
-    expect(saved(), {'v': 1, 'flag': 2, 'light': 'bright'});
     await plot.tapText('Undo');
-    expect(saved(), {'v': 1});
+    expect(saved(), {'v': 1, 'flag': 2, 'tempC': 7.0});
+  });
+
+  testWidgets('values this version does not know are kept', (tester) async {
+    await start(tester);
+    await record(
+      '{"v":1,"light":"dusk","mirage":"swirl","weather":["fog","warm"]}',
+    );
+    await openSheet();
+    expect(tester.takeException(), isNull);
+    await plot.tap(choice('flag', '1'));
+    await plot.tap(choice('weather', 'Warm'));
+    expect(saved(), {
+      'v': 1,
+      'flag': 1,
+      'light': 'dusk',
+      'mirage': 'swirl',
+      'weather': ['fog'],
+    });
+    await plot.tap(choice('light', 'Dull'));
+    expect(saved()['light'], 'dull');
   });
 
   testWidgets('a temperature that is not a number is refused', (tester) async {

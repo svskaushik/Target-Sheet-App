@@ -27,7 +27,8 @@ cd target_sheet_flutter
 # then at the same time:
 (cd packages/targetsheet_core && dart analyze --fatal-infos && dart test)
 flutter analyze --no-pub --fatal-infos lib test
-flutter test --no-pub
+flutter test --no-pub --exclude-tags timing
+flutter test --no-pub --tags timing   # alone: it reads the clock
 ```
 
 ### Prompt for each agent

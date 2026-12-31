@@ -1,0 +1,3 @@
+tags:
+  # Reads the clock, so it is run on its own.
+  timing:

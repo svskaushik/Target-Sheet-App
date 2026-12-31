@@ -77,6 +77,10 @@ ThemeData _theme(ColorScheme colors, {required double lineWidth}) {
   const figures = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
   final side = BorderSide(color: colors.outline, width: lineWidth);
   const minimumSize = Size(48, 48);
+  // Stadium ends turn a small choice button into an egg.
+  const shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+  );
   return ThemeData(
     colorScheme: colors,
     materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -104,13 +108,17 @@ ThemeData _theme(ColorScheme colors, {required double lineWidth}) {
       thickness: lineWidth,
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: minimumSize),
+      style: FilledButton.styleFrom(minimumSize: minimumSize, shape: shape),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(minimumSize: minimumSize, side: side),
+      style: OutlinedButton.styleFrom(
+        minimumSize: minimumSize,
+        side: side,
+        shape: shape,
+      ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(minimumSize: minimumSize),
+      style: TextButton.styleFrom(minimumSize: minimumSize, shape: shape),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       border: OutlineInputBorder(borderSide: side),

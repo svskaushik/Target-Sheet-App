@@ -85,3 +85,9 @@ Started after tablet feedback from the owner's friend. The M2 timing results wer
 - Wave 1: B1 to B4 merged in `wave/M3-1`. 413 app tests, format and analyze clean.
 - Open: Book empty state lacks its two buttons (B6); each typed character in Conditions is one undo step; series page and Book not yet checked on a device.
 - Next: B5, then B6 (include: tapping a finished shoot shows its results), then the UI/UX review and a new APK.
+- Wave 2 (B5) and wave 3 (B6) done, then a UI review. 463 app tests plus the timing test pass; format and analyze clean; `m2.dart join` passed on the emulator. APK: `C:\dev\targetsheet-handover\targetsheet-m3.apk` (profile build, no database change since the M2 build).
+- M3 gate: saved elevation fills in (checked on the emulator); 500 series in the Book under 500 ms (host). **Owner:** time the Book on a phone (M4 stop).
+- Review fixes: shot chips separate number and score; rounded-rectangle buttons; "Choose a distance"; "Other distance"; "Add setting"; one date format; Back returns to Shoot.
+- Open: on a phone the value row can scroll out of view after answering the conversion; a tablet's target shrinks behind the keyboard in landscape; Book filters take much of a small phone; each typed character in Conditions is one undo step.
+
+**Next:** the owner and friend try the M3 APK. Then M4; at its start, list the store accounts and secrets S1 needs.

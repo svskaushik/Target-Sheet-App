@@ -65,7 +65,7 @@ class _ShotStripState extends State<ShotStrip> {
             if (widget.nextLabel case final label?)
               _Chip(
                 key: const ValueKey('shot-next'),
-                text: label,
+                label: label,
                 semanticLabel: 'Next shot $label',
                 square: int.tryParse(label) == null,
                 outlined: true,
@@ -87,7 +87,8 @@ class _ShotStripState extends State<ShotStrip> {
     return _Chip(
       key: ValueKey('shot-$i'),
       // An unconverted sighter's label is a letter.
-      text: '$label$zone',
+      label: label,
+      zone: zone,
       semanticLabel: [
         'Shot $label',
         zone,
@@ -108,7 +109,8 @@ class _ShotStripState extends State<ShotStrip> {
 class _Chip extends StatelessWidget {
   const _Chip({
     super.key,
-    required this.text,
+    required this.label,
+    this.zone = '',
     required this.semanticLabel,
     required this.square,
     required this.onTap,
@@ -118,13 +120,41 @@ class _Chip extends StatelessWidget {
     this.outlined = false,
   });
 
-  final String text;
+  /// The shot's number or letter, and what it scored.
+  final String label, zone;
   final String semanticLabel;
 
   /// Sighters are square, scoring shots round.
   final bool square;
   final bool excluded, differs, selected, outlined;
   final VoidCallback onTap;
+
+  /// The number is small and set apart, so that shot 10 scoring 5 does not
+  /// read as 105.
+  Widget _text(BuildContext context, Color color) {
+    final theme = Theme.of(context).textTheme;
+    final big = theme.titleMedium!.copyWith(color: color);
+    if (zone.isEmpty) return Text(label, style: big);
+    final small = theme.labelSmall!.copyWith(color: color);
+    final last = label.length - 1;
+    return Text.rich(
+      TextSpan(
+        style: small,
+        children: [
+          TextSpan(text: label.substring(0, last)),
+          // The gap goes after the last figure only.
+          TextSpan(
+            text: label.substring(last),
+            style: const TextStyle(letterSpacing: 5),
+          ),
+          TextSpan(
+            text: zone,
+            style: big.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -159,11 +189,9 @@ class _Chip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    text,
-                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                      color: selected ? colors.onPrimary : colors.onSurface,
-                    ),
+                  _text(
+                    context,
+                    selected ? colors.onPrimary : colors.onSurface,
                   ),
                   if (differs)
                     Padding(

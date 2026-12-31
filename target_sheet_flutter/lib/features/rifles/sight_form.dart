@@ -155,7 +155,7 @@ class _SightFormState extends ConsumerState<SightForm> {
         ),
         Field(
           name: 'distance',
-          label: 'Distance',
+          label: 'Other distance',
           controller: _distance,
           error: _distanceError,
           keyboardType: TextInputType.number,

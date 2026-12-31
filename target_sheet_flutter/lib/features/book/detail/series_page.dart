@@ -23,6 +23,7 @@ import '../../../ui/choice_row.dart';
 import '../../../ui/score_text.dart';
 import '../../../ui/status_banner.dart';
 import '../../plot/shot_table.dart';
+import '../list/series_row.dart' show dayText;
 import '../../plot/sight_text.dart';
 
 /// From this width the target and graphs sit beside the figures.
@@ -35,12 +36,20 @@ const double _graphBeside = 480;
 const double _graphShare = 0.4;
 
 class SeriesPage extends ConsumerStatefulWidget {
-  const SeriesPage({super.key, required this.seriesId, required this.onEdit});
+  const SeriesPage({
+    super.key,
+    required this.seriesId,
+    required this.onEdit,
+    this.actions = const [],
+  });
 
   final String seriesId;
 
   /// Shows the series of [seriesSessionProvider].
   final VoidCallback onEdit;
+
+  /// For the app bar.
+  final List<Widget> actions;
 
   @override
   ConsumerState<SeriesPage> createState() => _SeriesPageState();
@@ -150,6 +159,7 @@ class _SeriesPageState extends ConsumerState<SeriesPage> {
 
     return Scaffold(
       appBar: AppBar(
+        actions: widget.actions,
         title: series == null
             ? null
             : FittedBox(fit: BoxFit.scaleDown, child: Text(series.faceLabel)),
@@ -279,7 +289,7 @@ class _SeriesPageState extends ConsumerState<SeriesPage> {
           of: series.countingShots,
         ),
         Text(
-          '${words.formatMediumDate(shot)} · '
+          '${dayText(series.shotAt)} · '
           '${words.formatTimeOfDay(TimeOfDay.fromDateTime(shot))}',
         ),
         if (face == null)

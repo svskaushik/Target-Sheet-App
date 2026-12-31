@@ -257,7 +257,7 @@ class _SeriesSheetState extends ConsumerState<SeriesSheet> {
           child: FilledButton(
             onPressed: _distance == null ? null : _start,
             style: FilledButton.styleFrom(minimumSize: const Size(48, 56)),
-            child: const Text('Start'),
+            child: Text(_distance == null ? 'Choose a distance' : 'Start'),
           ),
         ),
       ],

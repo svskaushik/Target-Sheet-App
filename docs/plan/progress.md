@@ -76,3 +76,12 @@ The owner's friend will test on an Android tablet as well as a phone. Branch `ta
 - Fixed: graphs threw while drawing when the keyboard squeezed them on a small landscape tablet.
 - Checked: 329 app tests; screen walk-through on an emulator at 600x960, 800x1280, 960x600 and 1280x800 dp (light theme).
 - Not checked: a real tablet. In 8-inch landscape the target is about 290 dp, smaller than on a phone.
+
+## M3 (from 2026-12-31)
+
+Started after tablet feedback from the owner's friend. The M2 timing results were not reported.
+
+- Field fixes, pull request #14: typed wind is a number plus Left or Right; no stylus handwriting on number fields; Android navigation buttons hidden.
+- Wave 1: B1 to B4 merged in `wave/M3-1`. 413 app tests, format and analyze clean.
+- Open: Book empty state lacks its two buttons (B6); each typed character in Conditions is one undo step; series page and Book not yet checked on a device.
+- Next: B5, then B6 (include: tapping a finished shoot shows its results), then the UI/UX review and a new APK.

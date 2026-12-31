@@ -13,6 +13,7 @@ import '../controls.dart';
 import '../shot_menu.dart';
 import '../shot_table.dart';
 import '../sight_text.dart';
+import '../wind_dialog.dart';
 
 /// The row being filled in: the open one, or else the last if a touch has
 /// placed it and no value is signalled yet. Null is the blank row, which is
@@ -100,13 +101,18 @@ class _QuickTableState extends ConsumerState<QuickTable> {
     wind ? _setSight(wind: () => next) : _setSight(elev: () => next);
   }
 
-  void _type(String typed, {required bool wind}) {
-    final value = wind ? parseWind(typed) : parseElev(typed);
+  void _typeElev(String typed) {
+    final value = parseElev(typed);
     if (value == null) {
-      _say(wind ? 'Type wind as 2.5L or 2.5R.' : 'Type elevation as 11.25.');
+      _say('Type elevation as 11.25.');
     } else {
-      wind ? _setSight(wind: () => value) : _setSight(elev: () => value);
+      _setSight(elev: () => value);
     }
+  }
+
+  Future<void> _typeWind(double? current) async {
+    final value = await showWindDialog(context, current);
+    if (value != null && mounted) _setSight(wind: () => value);
   }
 
   void _say(String message) => ScaffoldMessenger.of(
@@ -143,16 +149,16 @@ class _QuickTableState extends ConsumerState<QuickTable> {
           text: elevText(row == null ? s.currentElevMoa : row.elevMoa),
           onDecrement: () => _step(-1, wind: false),
           onIncrement: () => _step(1, wind: false),
-          onSubmitted: (typed) => _type(typed, wind: false),
+          onSubmitted: _typeElev,
         ),
         ValueStepper(
           key: ValueKey('wind-${widget.openShotId}'),
           label: 'Wind',
           text: windText(row == null ? s.currentWindMoa : row.windMoa),
-          keyboardType: TextInputType.text,
           onDecrement: () => _step(-1, wind: true),
           onIncrement: () => _step(1, wind: true),
-          onSubmitted: (typed) => _type(typed, wind: true),
+          onSubmitted: (_) {},
+          onEdit: () => _typeWind(row == null ? s.currentWindMoa : row.windMoa),
         ),
         if (shot != null) ...[
           Row(

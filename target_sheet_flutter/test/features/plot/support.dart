@@ -180,6 +180,7 @@ class Plot {
   Future<void> step(String label, IconData icon) =>
       tap(find.descendant(of: stepper(label), matching: find.byIcon(icon)));
 
+  /// Wind is a number in a box, then the side it is on: `2.5L`.
   Future<void> type(String label, String text) async {
     final value = find.descendant(
       of: stepper(label),
@@ -187,6 +188,14 @@ class Plot {
     );
     // The middle of three: minus, value, plus.
     await tap(value.at(1));
+    if (label == 'Wind') {
+      await tester.enterText(
+        find.byType(TextField),
+        text.replaceAll(RegExp('[LRlr ]'), ''),
+      );
+      await tapText(text.toUpperCase().contains('R') ? 'Right' : 'Left');
+      return;
+    }
     await tester.enterText(
       find.descendant(of: stepper(label), matching: find.byType(TextField)),
       text,

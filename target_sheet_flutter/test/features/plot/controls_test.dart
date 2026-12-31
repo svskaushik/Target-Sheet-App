@@ -102,11 +102,44 @@ void main() {
     expect(plot.open.currentWindMoa, -2.5);
     await plot.type('Wind', 'R 1');
     expect(plot.open.currentWindMoa, 1);
-    await plot.type('Wind', '3');
-    expect(plot.open.currentWindMoa, 1);
-    expect(find.text('Type wind as 2.5L or 2.5R.'), findsOneWidget);
     await plot.type('Wind', '0');
     expect(plot.open.currentWindMoa, 0);
+  });
+
+  // A stylus started handwriting instead of the keyboard, and the letter
+  // keyboard asked for wind refused a number without L or R.
+  testWidgets('typed sights ask for a number pad, stylus or not', (
+    tester,
+  ) async {
+    await open(tester);
+    for (final label in ['Elev', 'Wind']) {
+      await plot.tap(
+        find
+            .descendant(of: plot.stepper(label), matching: find.byType(InkWell))
+            .at(1),
+      );
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.stylusHandwritingEnabled, isFalse);
+      expect(
+        field.keyboardType,
+        const TextInputType.numberWithOptions(decimal: true),
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('cancelling typed wind changes nothing', (tester) async {
+    await open(tester);
+    await plot.type('Wind', '2L');
+    await plot.tap(
+      find
+          .descendant(of: plot.stepper('Wind'), matching: find.byType(InkWell))
+          .at(1),
+    );
+    await tester.enterText(find.byType(TextField), '9');
+    await plot.tapText('Cancel');
+    expect(plot.open.currentWindMoa, -2);
   });
 
   testWidgets('the sight row shows the opened shot, and changes only it', (

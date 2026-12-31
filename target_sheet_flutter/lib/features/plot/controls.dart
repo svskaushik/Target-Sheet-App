@@ -8,6 +8,7 @@ import '../../ui/choice_row.dart';
 import '../../ui/value_stepper.dart';
 import 'shot_menu.dart';
 import 'sight_text.dart';
+import 'wind_dialog.dart';
 
 const zoneChoices = [
   Choice('V', 'V'),
@@ -90,19 +91,20 @@ class _PlotControlsState extends ConsumerState<PlotControls> {
     wind ? _setSight(wind: () => next) : _setSight(elev: () => next);
   }
 
-  void _type(String typed, {required bool wind}) {
-    final value = wind ? parseWind(typed) : parseElev(typed);
+  void _typeElev(String typed) {
+    final value = parseElev(typed);
     if (value == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            wind ? 'Type wind as 2.5L or 2.5R.' : 'Type elevation as 11.25.',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Type elevation as 11.25.')));
     } else {
-      wind ? _setSight(wind: () => value) : _setSight(elev: () => value);
+      _setSight(elev: () => value);
     }
+  }
+
+  Future<void> _typeWind(double? current) async {
+    final value = await showWindDialog(context, current);
+    if (value != null && mounted) _setSight(wind: () => value);
   }
 
   @override
@@ -162,16 +164,18 @@ class _PlotControlsState extends ConsumerState<PlotControls> {
           text: elevText(open == null ? s.currentElevMoa : open.elevMoa),
           onDecrement: () => _step(-1, wind: false),
           onIncrement: () => _step(1, wind: false),
-          onSubmitted: (typed) => _type(typed, wind: false),
+          onSubmitted: _typeElev,
         ),
         ValueStepper(
           key: ValueKey('wind-${open?.id}'),
           label: 'Wind',
           text: windText(open == null ? s.currentWindMoa : open.windMoa),
-          keyboardType: TextInputType.text,
           onDecrement: () => _step(-1, wind: true),
           onIncrement: () => _step(1, wind: true),
-          onSubmitted: (typed) => _type(typed, wind: true),
+          // Wind has a side, so it is asked for in its own box.
+          onSubmitted: (_) {},
+          onEdit: () =>
+              _typeWind(open == null ? s.currentWindMoa : open.windMoa),
         ),
         if (open == null) ?_suggestion(),
       ],

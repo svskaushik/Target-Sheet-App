@@ -6,6 +6,7 @@ import '../../../state/session.dart';
 import '../../../ui/choice_row.dart';
 import '../../../ui/score_text.dart';
 import '../controls.dart';
+import 'save_elevation.dart';
 
 /// Pops true for Finish (04 §5.5).
 class FinishSheet extends ConsumerStatefulWidget {
@@ -57,6 +58,7 @@ class _FinishSheetState extends ConsumerState<FinishSheet> {
             'Group, sight changes removed: '
             '${group == null ? '–' : '${group.extremeSpreadMoa.toStringAsFixed(2)} MOA'}',
           ),
+          SaveElevation(series: series),
           if (_askConversion && conversionOptions(series).length > 1)
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -75,6 +77,8 @@ class _FinishSheetState extends ConsumerState<FinishSheet> {
           TextFormField(
             initialValue: widget.targetNumber,
             onChanged: widget.onTargetNumber,
+            // A stylus would otherwise write, with no keyboard.
+            stylusHandwritingEnabled: false,
             decoration: const InputDecoration(labelText: 'Target number'),
           ),
           TextFormField(

@@ -13,6 +13,7 @@ class ValueStepper extends StatefulWidget {
     required this.onDecrement,
     required this.onIncrement,
     required this.onSubmitted,
+    this.onEdit,
     this.keyboardType = const TextInputType.numberWithOptions(decimal: true),
   });
 
@@ -26,6 +27,9 @@ class ValueStepper extends StatefulWidget {
 
   /// Called with the trimmed text when it is changed and not empty.
   final ValueChanged<String> onSubmitted;
+
+  /// Replaces typing in place: tapping the value calls this instead.
+  final VoidCallback? onEdit;
 
   final TextInputType keyboardType;
 
@@ -53,6 +57,7 @@ class _ValueStepperState extends State<ValueStepper> {
   }
 
   void _edit() {
+    if (widget.onEdit case final onEdit?) return onEdit();
     final text = widget.text ?? '';
     _controller.value = TextEditingValue(
       text: text,
@@ -102,6 +107,8 @@ class _ValueStepperState extends State<ValueStepper> {
                       focusNode: _focus,
                       autofocus: true,
                       keyboardType: widget.keyboardType,
+                      // A stylus would otherwise write, with no keyboard.
+                      stylusHandwritingEnabled: false,
                       textInputAction: TextInputAction.done,
                       textAlign: TextAlign.center,
                       style: style,

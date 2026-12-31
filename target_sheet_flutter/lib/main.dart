@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,9 +7,12 @@ import 'data/repositories/settings_repository.dart';
 import 'features/shoot/shoot_providers.dart';
 import 'router.dart';
 import 'state/providers.dart';
+import 'ui/system_bars.dart';
 import 'ui/theme.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  unawaited(hideNavigationBar());
   runApp(ProviderScope(retry: (_, _) => null, child: const TargetSheetApp()));
 }
 

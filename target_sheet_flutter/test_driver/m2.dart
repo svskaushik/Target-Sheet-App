@@ -6,6 +6,7 @@
 ///
 ///     dart test_driver/m2.dart test 3
 ///     dart test_driver/m2.dart screens <folder>
+///     dart test_driver/m2.dart join
 ///
 /// Needs JAVA_HOME for the build, and `flutter` on the PATH or in FLUTTER.
 library;
@@ -115,6 +116,14 @@ Future<void> test(int times) async {
   }
 }
 
+Future<void> join() async {
+  final apk = await build('join_test');
+  await airplaneMode(true);
+  await freshInstall(apk);
+  await launch(passed);
+  stdout.writeln('PASS');
+}
+
 Future<void> screens(String folder) async {
   final apk = await build('screens_test');
   await airplaneMode(true);
@@ -156,8 +165,10 @@ Future<void> main(List<String> args) async {
       await test(int.parse(times));
     case ['screens', final folder]:
       await screens(folder);
+    case ['join']:
+      await join();
     default:
-      stderr.writeln('Use: m2.dart test <times> | screens <folder>');
+      stderr.writeln('Use: m2.dart test <times> | screens <folder> | join');
       exitCode = 64;
       return;
   }

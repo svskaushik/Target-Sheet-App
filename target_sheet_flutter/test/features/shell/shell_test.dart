@@ -59,6 +59,16 @@ Future<App> twoShoots(
 }
 
 void main() {
+  testWidgets('Android Back returns to Shoot before leaving the app', (
+    tester,
+  ) async {
+    final app = await twoShoots(tester);
+    await tab(app, 'Book');
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(tester.widget<NavigationBar>(bar).selectedIndex, 0);
+  });
+
   for (final size in shellSizes) {
     final wide = size.width >= 840;
     testWidgets('${size.width}: ${wide ? 'side rail' : 'bottom tabs'}', (

@@ -59,7 +59,7 @@ class _ShellScreenState extends State<ShellScreen> {
       ],
     );
 
-    return Scaffold(
+    final shell = Scaffold(
       body: !wide
           ? pages
           : Row(
@@ -100,6 +100,14 @@ class _ShellScreenState extends State<ShellScreen> {
                   NavigationDestination(icon: Icon(t.icon), label: t.label),
               ],
             ),
+    );
+    // Back goes to Shoot before it leaves the app.
+    return PopScope(
+      canPop: _tab == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _select(0);
+      },
+      child: shell,
     );
   }
 }

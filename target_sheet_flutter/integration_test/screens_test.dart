@@ -9,6 +9,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:target_sheet/data/repositories/settings_repository.dart';
 import 'package:target_sheet/main.dart' as app;
 import 'package:target_sheet/state/providers.dart';
+import 'package:target_sheet/ui/value_stepper.dart';
 import 'package:targetsheet_core/core.dart';
 
 import 'support.dart';
@@ -70,6 +71,21 @@ void main() {
     await tap(tester, start);
     await waitFor(tester, target);
     await snap('08_plot_empty');
+
+    await tap(
+      tester,
+      find
+          .descendant(
+            of: find.byWidgetPredicate(
+              (w) => w is ValueStepper && w.label == 'Wind',
+            ),
+            matching: find.byType(InkWell),
+          )
+          .at(1),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await snap('08a_wind_keypad');
+    await tapText(tester, 'Cancel');
 
     final finger = await tester.startGesture(
       onTarget(tester, const ModelPoint(150, 120)),
@@ -166,6 +182,41 @@ void main() {
     await tap(tester, find.widgetWithText(FilledButton, 'Finish'));
     await waitFor(tester, find.textContaining('Today:'));
     await snap('31_shoot_history');
+
+    Future<void> tab(String name) => tap(
+      tester,
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (w) => w is NavigationBar || w is NavigationRail,
+        ),
+        matching: find.text(name),
+      ),
+    );
+    await tab('Book');
+    await snap('31a_book');
+    await tap(
+      tester,
+      find.byWidgetPredicate((w) => '${w.key}'.startsWith("[<'series-")).first,
+    );
+    await snap('31b_series_page');
+    await toEnd(find.byType(SingleChildScrollView).hitTestable().last);
+    await snap('31c_series_page_end');
+    if (find.byType(NavigationBar).hitTestable().evaluate().isEmpty &&
+        find.byType(NavigationRail).hitTestable().evaluate().isEmpty) {
+      await back();
+    }
+    await tab('Rifles');
+    await snap('31d_rifles');
+    await tapText(tester, 'My rifle');
+    await snap('31e_rifle_page');
+    await tap(tester, find.byTooltip('Add setting').first);
+    await snap('31f_sight_form');
+    await back();
+    await back();
+    await tab('Shoot');
+    await tap(tester, find.byTooltip('Settings').hitTestable());
+    await snap('31g_settings');
+    await back();
 
     await tapText(tester, 'Enter a past shoot');
     await tap(tester, start);
